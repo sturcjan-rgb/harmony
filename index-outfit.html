@@ -458,6 +458,16 @@ footer{background:var(--forest);border-top:1px solid rgba(255,255,255,.1);color:
 .days button b{font-size:19px}
 .upcoming .t,.list .t{font-size:21px}
 .nw h3{font-size:21px;font-weight:600;line-height:1.2}
+
+/* ================= tvarosloví: zaoblené jen ovládací prvky ================= */
+/* plochy a karty = ostré rohy, bez obrysu; tlačítka, filtry, štítky a dny = zaoblené */
+.today,.it,.it .ph,.opt,.lc,.q,.board,.block,.pgap,.plan,.half,.wd,.tr,.kc,.kids,.svc .ph,.nw .ph,.drop{border-radius:0}
+.it,a.it:hover{box-shadow:none}
+.lc,.lc:hover{box-shadow:none}
+.lc:hover,a.it:hover{transform:none;background:#fff}
+.lc:hover h4,a.it:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.tr .ini{display:none}
+.tr:nth-child(even){background:var(--forest-2)}
 </style>
 </head>
 <body class="has-alert">
