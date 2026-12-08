@@ -139,11 +139,8 @@ header.solid .logo img{filter:none}
 .dot.off{background:#F0705F;box-shadow:0 0 0 4px rgba(240,112,95,.2)}
 .today .hrs{font-size:14px;opacity:.7;margin:6px 0 18px 20px}
 .today h2{font-size:13px;font-weight:600;opacity:.6;margin-bottom:4px}
-.upcoming{list-style:none;max-height:218px;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;padding-right:6px;margin-right:-6px;
-  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
-.upcoming li{scroll-snap-align:start}
+.upcoming{list-style:none}
 .upcoming li.past{opacity:.38}
-.upcoming li:last-child{margin-bottom:28px}
 .upcoming li{display:grid;grid-template-columns:66px 1fr;align-items:baseline;padding:11px 0;border-top:1px solid rgba(255,255,255,.12)}
 .upcoming .t{font-variation-settings:"wdth" 62;font-weight:800;font-size:26px;line-height:1}
 .upcoming .n{font-weight:700;font-size:16px}
@@ -468,6 +465,15 @@ footer{background:var(--forest);border-top:1px solid rgba(255,255,255,.1);color:
 .lc:hover h4,a.it:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .tr .ini{display:none}
 .tr:nth-child(even){background:var(--forest-2)}
+
+/* panel Dnes: celý den bez rolování, kompaktní řádky */
+.upcoming li{grid-template-columns:54px auto minmax(0,1fr);align-items:baseline;padding:8px 0;gap:0 10px}
+.upcoming .t{font-size:17px}
+.upcoming .n{font-size:15px;white-space:nowrap}
+.upcoming .l{grid-column:auto;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.today{padding:22px 24px 20px}
+.today .hrs{margin-bottom:14px}
+.today .btn{margin-top:14px}
 </style>
 </head>
 <body class="has-alert">
@@ -901,7 +907,6 @@ document.querySelectorAll("#menu .drop a, #menu > li:not(.has) > a").forEach(a=>
   $("#nextTitle").textContent=t;
   $("#upcoming").innerHTML=l.map(s=>{const past=day===today&&m(s[1])+dur(s)<=nowM,next=day===today&&!past&&m(s[1])>nowM;
     return `<li class="${past?"past":""}"><span class="t">${s[1]}</span><span class="n">${s[2]}</span><span class="l">${s[3]}, ${s[4].toLowerCase()}</span></li>`}).join("");
-  requestAnimationFrame(()=>{const ul=$("#upcoming"),first=[...ul.children].find(li=>!li.classList.contains("past"));if(first)ul.scrollTop=first.offsetTop-ul.offsetTop;});
 })();
 
 /* ---------- rozvrh ---------- */
