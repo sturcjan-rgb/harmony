@@ -139,7 +139,11 @@ header.solid .logo img{filter:none}
 .dot.off{background:#F0705F;box-shadow:0 0 0 4px rgba(240,112,95,.2)}
 .today .hrs{font-size:14px;opacity:.7;margin:6px 0 18px 20px}
 .today h2{font-size:13px;font-weight:600;opacity:.6;margin-bottom:4px}
-.upcoming{list-style:none}
+.upcoming{list-style:none;max-height:218px;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;padding-right:6px;margin-right:-6px;
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.upcoming li{scroll-snap-align:start}
+.upcoming li.past{opacity:.38}
+.upcoming li:last-child{margin-bottom:28px}
 .upcoming li{display:grid;grid-template-columns:66px 1fr;align-items:baseline;padding:11px 0;border-top:1px solid rgba(255,255,255,.12)}
 .upcoming .t{font-variation-settings:"wdth" 62;font-weight:800;font-size:26px;line-height:1}
 .upcoming .n{font-weight:700;font-size:16px}
@@ -646,7 +650,7 @@ footer{background:var(--forest);border-top:1px solid rgba(255,255,255,.1);color:
       <div class="prices">
         <div class="plan">
           <h3>Jednou si to zkusit</h3>
-          <p class="sub">Bez registrace, platíte na recepci.</p>
+          <p class="sub">Bez závazku, platíte na recepci.</p>
           <dl id="once"></dl>
         </div>
         <div class="plan">
@@ -655,7 +659,7 @@ footer{background:var(--forest);border-top:1px solid rgba(255,255,255,.1);color:
           <dl id="perm"></dl>
         </div>
         <div class="plan card">
-          <h3>Chodím pravidelně</h3>
+          <h3>Chci chodit pravidelně</h3>
           <p class="sub">Členství, neomezený vstup na 30 dní.</p>
           <div class="mem" id="member"></div>
           <div class="half" id="half"></div>
@@ -823,7 +827,7 @@ const DS=["Ne","Po","Út","St","Čt","Pá","So"];
 const ORDER=[1,2,3,4,5,6,0];
 const PRICES={
  adult:{once:[["Posilovna, 2 hodiny","199 Kč"],["Skupinová lekce","199 Kč"],["Wellness, 2 hodiny","210 Kč"],["Celý den bez wellness","390 Kč"]],
-   perm:[["Lekce, 8 + 2 zdarma","1 800 Kč"],["Posilovna, 9 + 1 zdarma","1 600 Kč"],["Wellness","2 000 Kč"]],
+   perm:[["Lekce, 9 + 1 zdarma","1 800 Kč"],["Posilovna, 8 + 2 zdarma","1 600 Kč"],["Wellness","2 000 Kč"]],
    mem:[["Fit","1690","posilovna, open gym, lekce"],["All-in","2190","vše + wellness"]],
    half:"Na půl roku bez wellness jen <b>1&nbsp;390&nbsp;Kč měsíčně</b> (8&nbsp;340&nbsp;Kč najednou)."},
  student:{once:[["Posilovna, 2 hodiny","199 Kč"],["Skupinová lekce","199 Kč"],["Wellness, 2 hodiny","210 Kč"],["Celý den bez wellness","290 Kč"]],
@@ -880,10 +884,14 @@ document.querySelectorAll("#menu .drop a, #menu > li:not(.has) > a").forEach(a=>
   $("#statusText").textContent=cur?`Otevřeno do ${cur[1]}`:nx?`Zavřeno, otevíráme v ${nx[0]}`:`Zavřeno, zítra od ${CLUB[(today+1)%7][0][0]}`;
   if(!cur)$("#dot").classList.add("off");
   $("#todayHours").textContent=`${DN[today]} ${r.map(x=>x.join("–")).join(" a ")}, wellness ${WELL[today][0]}`;
-  let l=S.filter(s=>s[0]===today&&m(s[1])>nowM).sort((a,b)=>m(a[1])-m(b[1])),t="Další lekce dnes";
-  if(!l.length){const d=(today+1)%7;l=S.filter(s=>s[0]===d).sort((a,b)=>m(a[1])-m(b[1]));t=`Zítra, ${DN[d].toLowerCase()}`}
+  // celý den v posuvném seznamu; proběhlé lekce ztlumené, seznam odroluje na nejbližší
+  let day=today,l=S.filter(s=>s[0]===today).sort((a,b)=>m(a[1])-m(b[1]));
+  const left=l.filter(s=>m(s[1])>nowM).length;let t=`Lekce dnes · ${left?`zbývá ${left} z ${l.length}`:"dnes už žádná"}`;
+  if(!left){day=(today+1)%7;l=S.filter(s=>s[0]===day).sort((a,b)=>m(a[1])-m(b[1]));t=`Zítra, ${DN[day].toLowerCase()} · ${l.length} lekcí`}
   $("#nextTitle").textContent=t;
-  $("#upcoming").innerHTML=l.slice(0,3).map(s=>`<li><span class="t">${s[1]}</span><span class="n">${s[2]}</span><span class="l">${s[3]}, ${s[4].toLowerCase()}</span></li>`).join("");
+  $("#upcoming").innerHTML=l.map(s=>{const past=day===today&&m(s[1])+dur(s)<=nowM,next=day===today&&!past&&m(s[1])>nowM;
+    return `<li class="${past?"past":""}"><span class="t">${s[1]}</span><span class="n">${s[2]}</span><span class="l">${s[3]}, ${s[4].toLowerCase()}</span></li>`}).join("");
+  requestAnimationFrame(()=>{const ul=$("#upcoming"),first=[...ul.children].find(li=>!li.classList.contains("past"));if(first)ul.scrollTop=first.offsetTop-ul.offsetTop;});
 })();
 
 /* ---------- rozvrh ---------- */
