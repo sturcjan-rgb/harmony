@@ -536,7 +536,7 @@ footer{background:var(--forest);border-top:1px solid rgba(255,255,255,.1);color:
     </ul>
     <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <a class="login" href="https://memberzone.cz/HARMONYpisek/Uvod.aspx">Přihlásit</a>
-    <a class="btn sm" href="#rozvrh">Rezervovat</a>
+    <a class="btn sm" href="https://memberzone.cz/HARMONYpisek/StudioveHodiny.aspx">Rezervovat</a>
   </div>
 </header>
 
@@ -867,7 +867,7 @@ const m=t=>{const[h,mi]=t.split(":").map(Number);return h*60+mi};
 const hm=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`;
 const now=new Date(),today=now.getDay(),nowM=now.getHours()*60+now.getMinutes();
 const dur=s=>s[7]||55;
-const RES="https://memberzone.cz/HARMONYpisek/Uvod.aspx";
+const RES="https://memberzone.cz/HARMONYpisek/StudioveHodiny.aspx";
 
 /* ---------- výška hlavičky pro kotvy ---------- */
 const setHdr=()=>document.documentElement.style.setProperty("--hdr",($("#hdr").offsetHeight+16)+"px");
