@@ -161,7 +161,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
         </div>
     </section>
 
-    <?php $trainers = harmony_personal_trainers(5);
+    <?php $trainers = harmony_personal_trainers(10);
     if ($trainers) : ?>
         <!-- OSOBNÍ TRENÉŘI -->
         <section id="treneri">

@@ -181,3 +181,33 @@ a.person:hover .pn{text-decoration:underline;text-decoration-thickness:2px;text-
 .mem .p{margin-top:40px}
 .mem .ps{font-size:13px;opacity:.75;margin-top:10px}
 .mem .ps b{color:#fff}
+
+/* --------------------------------------------------------------------------
+ * Profil trenéra
+ * -------------------------------------------------------------------------- */
+.thero-grid{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end}
+.tphoto{margin:0}
+.tphoto img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.rtag{background:rgba(255,255,255,.14);color:#fff!important}
+.rtag.main{background:var(--lime);color:var(--forest)!important}
+.thero .facts a{color:var(--lime)}
+.tlist{list-style:none;border-top:1px solid var(--line);margin-bottom:40px;max-width:620px}
+.tlist li{padding:11px 0 11px 22px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+.tlist li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:2px;background:var(--forest-3)}
+.tlist.tick li::before{width:10px;height:6px;border:solid var(--forest-3);border-width:0 0 2px 2px;background:none;border-radius:0;transform:rotate(-45deg);top:16px}
+.lbody h2+.terms{margin-bottom:40px}
+.lbody .terms a{color:inherit}
+.tprices{max-width:620px;border-top:1px solid var(--line)}
+.pr2{display:grid;grid-template-columns:1fr auto;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pr2 b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tnote{color:var(--muted);max-width:620px}
+.tnote b{color:var(--ink)}
+.tnote a{color:var(--forest-3)}
+.tquote{background:var(--mineral);padding:80px 0}
+.tquote blockquote{font-family:"Outfit",sans-serif;font-weight:600;font-size:clamp(26px,3.2vw,44px);line-height:1.15;letter-spacing:-.02em;max-width:900px}
+.tquote blockquote::before{content:"“";display:block;font-size:90px;line-height:.6;color:var(--forest-3);margin-bottom:8px}
+.tquote cite{display:block;margin-top:18px;font-style:normal;font-weight:700;color:var(--muted)}
+.tcta{padding:70px 0 100px}
+.tcta h2{font-family:"Outfit",sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
+.tcta .btn.line{color:var(--forest)}
+@media(max-width:900px){.thero-grid{grid-template-columns:1fr}.tphoto{max-width:260px}}
