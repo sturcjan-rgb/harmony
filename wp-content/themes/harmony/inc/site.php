@@ -88,7 +88,7 @@ function harmony_alert_text(): string
         $o = $i['original'] ?? [];
         switch ($i['status']) {
             case 'sub':
-                $parts[] = sprintf('%s v %s místo %s vede %s.', $i['class'], harmony_t($i['start']), $o['trainer'] ?: 'lektora', $i['trainer']);
+                $parts[] = sprintf('%s v %s vede %s (záskok).', $i['class'], harmony_t($i['start']), $i['trainer'] ?: 'jiný lektor');
                 break;
             case 'cancel':
                 $parts[] = sprintf('%s v %s se ruší.', $i['class'], harmony_t($i['start']));
@@ -113,6 +113,7 @@ function harmony_alert_text(): string
 
     if ($parts) {
         $d = new DateTimeImmutable($today, wp_timezone());
+        $parts = array_map(fn($p) => preg_replace('/\.\.$/', '.', $p), $parts);
         $text = 'Dnes ' . mb_strtolower(harmony_day_short()[(int) $d->format('N')]) . ' ' . harmony_format_date($today) . ': ' . implode(' ', $parts);
     }
     return $text;
@@ -188,4 +189,20 @@ function harmony_split_images(string $html): array
         $out .= $doc->saveHTML($child);
     }
     return [$out, $images];
+}
+
+/** Titulek psaný VELKÝMI PÍSMENY převede na běžný tvar („NOVÝ ROZVRH“ → „Nový rozvrh“). */
+function harmony_nice_title(string $t): string
+{
+    $t = html_entity_decode($t, ENT_QUOTES, 'UTF-8');
+    $letters = preg_replace('/[^\p{L}]/u', '', $t);
+    if ($letters === '' || mb_strlen($letters) < 4) {
+        return $t;
+    }
+    $upper = preg_replace('/[^\p{Lu}]/u', '', $letters);
+    if (mb_strlen($upper) / mb_strlen($letters) < 0.6) {
+        return $t;
+    }
+    $lower = mb_strtolower($t);
+    return mb_strtoupper(mb_substr($lower, 0, 1)) . mb_substr($lower, 1);
 }

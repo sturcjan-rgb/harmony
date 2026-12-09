@@ -212,3 +212,34 @@ a.person:hover .pn{text-decoration:underline;text-decoration-thickness:2px;text-
 .tcta h2{font-family:"Outfit",sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
 .tcta .btn.line{color:var(--forest)}
 @media(max-width:900px){.thero-grid{grid-template-columns:1fr}.tphoto{order:-1;width:180px}}
+
+/* --------------------------------------------------------------------------
+ * Novinky – typografický výpis
+ * -------------------------------------------------------------------------- */
+.tnews{padding-top:40px;padding-bottom:110px}
+.tn-list{list-style:none;border-top:2px solid var(--ink)}
+.tn a{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:32px;align-items:baseline;padding:34px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background .2s}
+.tn time{display:flex;flex-direction:column;gap:2px}
+.tn time b{font-family:"Outfit",sans-serif;font-weight:700;font-size:44px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tn time span{font-size:14px;color:var(--muted);font-weight:600}
+.tn-body{display:flex;flex-direction:column;gap:12px}
+.tn-cat{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.02em;background:var(--mineral);padding:3px 10px;border-radius:999px}
+.tn-title{font-family:"Outfit",sans-serif;font-weight:700;font-size:clamp(26px,3vw,44px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.tn-ex{font-size:16px;color:var(--muted);max-width:720px;line-height:1.5}
+.tn-arrow{font-family:"Outfit",sans-serif;font-size:34px;line-height:1;justify-self:end;transition:transform .25s var(--ease)}
+.tn a:hover .tn-title{text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:4px;text-underline-offset:6px}
+.tn a:hover .tn-arrow{transform:translateX(6px)}
+/* Nejnovější článek – výrazněji */
+.tn-first a{padding:48px 0 52px}
+.tn-first .tn-title{font-size:clamp(38px,5.4vw,84px);line-height:.98;letter-spacing:-.035em}
+.tn-first .tn-ex{font-size:19px}
+.tn-first time b{font-size:64px;color:var(--forest-3)}
+/* Rok jako oddělovač */
+.tn-year{font-family:"Outfit",sans-serif;font-weight:700;font-size:clamp(64px,10vw,140px);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px var(--line);padding:56px 0 8px;border-bottom:1px solid var(--line)}
+.tnews .pager .page-numbers.prev,.tnews .pager .page-numbers.next{padding:0 20px}
+@media (max-width:760px){
+  .tn a{grid-template-columns:1fr;gap:10px;padding:26px 0}
+  .tn time{flex-direction:row;align-items:baseline;gap:8px}
+  .tn time b,.tn-first time b{font-size:22px}
+  .tn-arrow{display:none}
+}

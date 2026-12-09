@@ -300,7 +300,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <?php foreach ($news as $n) : ?>
                 <a class="nw" href="<?php echo esc_url(get_permalink($n)); ?>">
                     <time datetime="<?php echo esc_attr(get_the_date('c', $n)); ?>"><?php echo esc_html(get_the_date('j. n. Y', $n)); ?></time>
-                    <h3><?php echo esc_html(get_the_title($n)); ?></h3>
+                    <h3><?php echo esc_html(harmony_nice_title(get_the_title($n))); ?></h3>
                     <p><?php echo esc_html(wp_trim_words(get_the_excerpt($n), 20)); ?></p>
                 </a>
             <?php endforeach; ?>
