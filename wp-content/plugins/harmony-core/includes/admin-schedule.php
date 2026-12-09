@@ -38,7 +38,7 @@ function harmony_render_schedule_page(): void
                     <th class="col-time">Od</th>
                     <th class="col-time">Do</th>
                     <th>Lekce</th>
-                    <th>Lektor</th>
+                    <th>Lektor <span class="harmony-hint" title="Začněte psát – nabídnou se trenéři s profilem. Jméno bez profilu prostě napište.">?</span></th>
                     <th class="col-room">Sál</th>
                     <th class="col-cap">Kapacita</th>
                     <th>Odkaz na rezervaci</th>
@@ -66,6 +66,7 @@ function harmony_render_schedule_page(): void
             <p class="description">Jeden sál na řádek. Nabízejí se při zadávání rozvrhu a změn.</p>
             <textarea name="rooms" rows="3" cols="40"><?php echo esc_textarea(implode("\n", $rooms)); ?></textarea>
 
+            <?php echo harmony_trainer_datalist(); ?>
             <datalist id="harmony-rooms">
                 <?php foreach ($rooms as $r) : ?>
                     <option value="<?php echo esc_attr($r); ?>">
@@ -97,10 +98,7 @@ function harmony_schedule_row($i, array $row): void
         <td><input type="time" name="<?php echo $name('start'); ?>" value="<?php echo esc_attr($row['start']); ?>" required></td>
         <td><input type="time" name="<?php echo $name('end'); ?>" value="<?php echo esc_attr($row['end']); ?>"></td>
         <td><select name="<?php echo $name('class_id'); ?>"><?php echo harmony_options('gym_class', (int) $row['class_id'], '— vyberte lekci —'); ?></select></td>
-        <td>
-            <select name="<?php echo $name('trainer_id'); ?>"><?php echo harmony_options('gym_trainer', (int) $row['trainer_id'], '— jiný / bez profilu —'); ?></select>
-            <input type="text" class="harmony-trainer-name" name="<?php echo $name('trainer_name'); ?>" value="<?php echo esc_attr($row['trainer_name']); ?>" placeholder="jméno, když nemá profil">
-        </td>
+        <td><input type="text" list="harmony-trainers" name="<?php echo $name('trainer'); ?>" value="<?php echo esc_attr(harmony_slot_trainer($row)); ?>" placeholder="jméno lektora"></td>
         <td><input type="text" list="harmony-rooms" name="<?php echo $name('room'); ?>" value="<?php echo esc_attr($row['room']); ?>"></td>
         <td><input type="number" min="0" name="<?php echo $name('capacity'); ?>" value="<?php echo esc_attr($row['capacity']); ?>"></td>
         <td><input type="url" name="<?php echo $name('booking_url'); ?>" value="<?php echo esc_attr($row['booking_url']); ?>" placeholder="https://"></td>
@@ -131,8 +129,8 @@ add_action('admin_post_harmony_save_schedule', function () {
             'start' => $start,
             'end' => harmony_clean_time($r['end'] ?? ''),
             'class_id' => absint($r['class_id'] ?? 0),
-            'trainer_id' => absint($r['trainer_id'] ?? 0),
-            'trainer_name' => absint($r['trainer_id'] ?? 0) ? '' : sanitize_text_field($r['trainer_name'] ?? ''),
+            'trainer_id' => ($t = harmony_resolve_trainer((string) ($r['trainer'] ?? '')))[0],
+            'trainer_name' => $t[1],
             'room' => sanitize_text_field($r['room'] ?? ''),
             'capacity' => ($r['capacity'] ?? '') === '' ? '' : absint($r['capacity']),
             'booking_url' => esc_url_raw($r['booking_url'] ?? ''),

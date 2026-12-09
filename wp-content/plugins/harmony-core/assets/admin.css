@@ -53,3 +53,6 @@
 .harmony-row-actions { white-space: nowrap; }
 .harmony-dup-row { color: #2271b1; }
 .harmony-schedule .col-act { width: 56px; }
+.harmony-hint{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#dcdcde;font-size:11px;cursor:help;vertical-align:1px}
+.harmony-table .col-price{width:110px}
+.harmony-price-in{text-align:right}

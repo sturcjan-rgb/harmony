@@ -75,8 +75,8 @@ function harmony_render_change_box(WP_Post $post): void
         <tr class="hc-field" data-show="sub extra">
             <th><label for="hc-trainer"><span data-label-for="sub">Zaskakuje</span><span data-label-for="extra">Lektor</span></label></th>
             <td>
-                <select id="hc-trainer" name="hc[trainer]"><?php echo harmony_options('gym_trainer', $c['trainer_id'], '— jiný / bez profilu —'); ?></select>
-                <input type="text" id="hc-trainer-name" name="hc[trainer_name]" value="<?php echo esc_attr($c['trainer_name']); ?>" placeholder="jméno, když nemá profil">
+                <input type="text" id="hc-trainer" list="harmony-trainers" name="hc[trainer]" value="<?php echo esc_attr(harmony_post_title($c['trainer_id']) ?: $c['trainer_name']); ?>" placeholder="začněte psát jméno">
+                <?php echo harmony_trainer_datalist(); ?>
             </td>
         </tr>
         <tr class="hc-field" data-show="move extra">
@@ -120,13 +120,16 @@ add_action('save_post_harmony_change', function (int $post_id, WP_Post $post) {
         'type' => $type,
         'slot' => $type === 'extra' ? '' : harmony_clean_id($in['slot'] ?? ''),
         'class' => $type === 'extra' ? absint($in['class'] ?? 0) : 0,
-        'trainer' => in_array($type, ['sub', 'extra'], true) ? absint($in['trainer'] ?? 0) : 0,
-        'trainer_name' => in_array($type, ['sub', 'extra'], true) && !absint($in['trainer'] ?? 0) ? sanitize_text_field($in['trainer_name'] ?? '') : '',
+        'trainer' => 0,
+        'trainer_name' => '',
         'start' => in_array($type, ['move', 'extra'], true) ? harmony_clean_time($in['start'] ?? '') : '',
         'end' => in_array($type, ['move', 'extra'], true) ? harmony_clean_time($in['end'] ?? '') : '',
         'room' => in_array($type, ['room', 'extra'], true) ? sanitize_text_field($in['room'] ?? '') : '',
         'note' => sanitize_text_field($in['note'] ?? ''),
     ];
+    if (in_array($type, ['sub', 'extra'], true)) {
+        [$data['trainer'], $data['trainer_name']] = harmony_resolve_trainer((string) ($in['trainer'] ?? ''));
+    }
     foreach ($data as $k => $v) {
         update_post_meta($post_id, '_hc_' . $k, $v);
     }

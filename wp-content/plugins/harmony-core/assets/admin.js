@@ -90,11 +90,7 @@
     if (sel && cell) cell.style.visibility = sel.value === 'custom' ? 'visible' : 'hidden';
   }
 
-  function toggleTrainerName(tr) {
-    var sel = tr.querySelector('select[name$="[trainer_id]"]');
-    var txt = tr.querySelector('.harmony-trainer-name');
-    if (sel && txt) txt.hidden = sel.value !== '0';
-  }
+  function toggleTrainerName() {}
 
   function initRow(tr) {
     toggleCustomTimes(tr);
@@ -102,9 +98,7 @@
   }
 
   document.querySelectorAll('.harmony-schedule tbody tr').forEach(initRow);
-  document.addEventListener('change', function (e) {
-    if (e.target.matches('select[name$="[trainer_id]"]')) toggleTrainerName(e.target.closest('tr'));
-  });
+
 
   document.querySelectorAll('.harmony-holidays tbody tr, .harmony-exceptions tbody tr').forEach(initRow);
 
@@ -139,10 +133,6 @@
       }
     };
 
-    var tsel = form.querySelector('#hc-trainer'), tname = form.querySelector('#hc-trainer-name');
-    var syncName = function () { if (tsel && tname) tname.hidden = tsel.value !== '0'; };
-    form.addEventListener('change', syncName);
-    syncName();
     form.addEventListener('change', update);
     update();
   }

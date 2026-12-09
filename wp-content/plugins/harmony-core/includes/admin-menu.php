@@ -56,3 +56,34 @@ function harmony_options(string $post_type, int $selected = 0, string $empty = '
     }
     return $html;
 }
+
+/** Pole „lektor“: jeden text s našeptávačem profilů trenérů. */
+function harmony_trainer_datalist(): string
+{
+    static $done = false;
+    if ($done) {
+        return '';
+    }
+    $done = true;
+    $posts = get_posts(['post_type' => 'gym_trainer', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
+    $html = '<datalist id="harmony-trainers">';
+    foreach ($posts as $p) {
+        $html .= '<option value="' . esc_attr(get_the_title($p)) . '">';
+    }
+    return $html . '</datalist>';
+}
+
+/** Ze zadaného jména: [trainer_id, trainer_name] – když jméno sedí na profil, uloží se odkaz na něj. */
+function harmony_resolve_trainer(string $name): array
+{
+    $name = trim(sanitize_text_field($name));
+    if ($name === '') {
+        return [0, ''];
+    }
+    global $wpdb;
+    $id = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'gym_trainer' AND post_status = 'publish' AND LOWER(post_title) = LOWER(%s) LIMIT 1",
+        $name
+    ));
+    return $id ? [$id, ''] : [0, $name];
+}

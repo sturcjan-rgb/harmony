@@ -9,7 +9,10 @@ $core = harmony_harmony_core_active();
 $today = $core ? harmony_today() : wp_date('Y-m-d');
 $cats = $core ? harmony_categories() : [];
 $dayNames = $core ? harmony_day_names() : [];
-$prices = harmony_prices();
+$validFrom = function_exists('harmony_get_prices') ? harmony_get_prices()['valid_from'] : '';
+$pLesson = harmony_price_of('once', 'Skupinová lekce') ?: '199 Kč';
+$pGym = harmony_price_of('once', 'Posilovna') ?: '199 Kč';
+$pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
 ?>
 
 <!-- HERO -->
@@ -76,7 +79,7 @@ $prices = harmony_prices();
                 <div class="body">
                     <h3 class="cond">Cvičit s lektorem</h3>
                     <p>Přes 30 skupinových lekcí týdně – kardio, síla, klid a mobilita. Nebo osobní trenér v posilovně, který vám sestaví plán na míru.</p>
-                    <em>lekce od <?php echo esc_html($prices['adult']['once'][1][1]); ?> · konzultace s trenérem zdarma</em>
+                    <em>lekce od <?php echo esc_html($pLesson); ?> · konzultace s trenérem zdarma</em>
                     <div class="ctas"><a class="go" href="#lekce">Najít lekci</a><a class="go line" href="#treneri">Najít trenéra</a></div>
                 </div>
             </article>
@@ -85,7 +88,7 @@ $prices = harmony_prices();
                 <div class="body">
                     <h3 class="cond">Cvičit sám</h3>
                     <p>Posilovna: stroje Human, kardio zóna a open gym se 160 m² funkční a fight zóny. Jeden vstup na všechno.</p>
-                    <em>vstup od <?php echo esc_html($prices['adult']['once'][0][1]); ?></em>
+                    <em>vstup od <?php echo esc_html($pGym); ?></em>
                     <i class="go">Ceník a otevírací doba</i>
                 </div>
             </a>
@@ -94,7 +97,7 @@ $prices = harmony_prices();
                 <div class="body">
                     <h3 class="cond">Odpočinout si</h3>
                     <p>Finská a parní sauna, ochlazovací bazének, masáže a solárium.</p>
-                    <em>2 hodiny za <?php echo esc_html($prices['adult']['once'][2][1]); ?></em>
+                    <em>2 hodiny za <?php echo esc_html($pWell); ?></em>
                     <i class="go">Kdy je otevřeno</i>
                 </div>
             </a>
@@ -245,15 +248,9 @@ $prices = harmony_prices();
     <div class="wrap">
         <div class="head">
             <h2 class="cond">Ceník</h2>
-            <p>Platí od <?php echo esc_html($prices['valid_from']); ?>. Studenti do 26 a senioři 65+ mají vlastní ceny.</p>
+            <p><?php echo $validFrom ? 'Platí od ' . esc_html($validFrom) . '. ' : ''; ?>Ceny pro studenty do 26 let a seniory 65+ jsou ve druhém sloupci.</p>
         </div>
-        <div class="toggle" role="group" aria-label="Pro koho">
-            <button type="button" aria-pressed="true" data-who="adult">Dospělí</button>
-            <button type="button" aria-pressed="false" data-who="student">Student / senior</button>
-        </div>
-        <div class="prices" data-who="adult"><?php harmony_render_price_group($prices['adult']); ?></div>
-        <div class="prices" data-who="student" hidden><?php harmony_render_price_group($prices['student']); ?></div>
-        <p class="fine"><?php echo esc_html($prices['fine']); ?></p>
+        <?php harmony_render_prices(); ?>
     </div>
 </section>
 
@@ -262,11 +259,11 @@ $prices = harmony_prices();
     <div class="wrap">
         <div class="head">
             <h2 class="cond">Wellness</h2>
-            <p style="color:inherit;opacity:.8">Finská a parní sauna s ochlazovacím bazénkem. Vstup na 2 hodiny za <?php echo esc_html($prices['adult']['once'][2][1]); ?>, s členstvím All-in v ceně.</p>
+            <p style="color:inherit;opacity:.8">Finská a parní sauna s ochlazovacím bazénkem. Vstup na 2 hodiny za <?php echo esc_html($pWell); ?>, s členstvím All-in v ceně.</p>
         </div>
         <div class="temps">
             <div class="temp"><div class="v">90<sup>°C</sup></div><p>Finská sauna<span>80–100 °C, suchý vzduch</span></p></div>
-            <div class="temp"><div class="v">2<sup>h</sup></div><p>Vstup za <?php echo esc_html($prices['adult']['once'][2][1]); ?><span>finská i parní sauna, ochlazovací bazének</span></p></div>
+            <div class="temp"><div class="v">2<sup>h</sup></div><p>Vstup za <?php echo esc_html($pWell); ?><span>finská i parní sauna, ochlazovací bazének</span></p></div>
             <div class="temp"><div class="v">Út</div><p>Jen pro ženy<span>na objednání přes online rezervace</span></p></div>
         </div>
         <?php if ($core) : ?>

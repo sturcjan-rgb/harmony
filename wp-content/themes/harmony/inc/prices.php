@@ -2,57 +2,81 @@
 defined('ABSPATH') || exit;
 
 /**
- * Ceník (platí od 17. 11. 2025).
- * Zatím v kódu – v další fázi přesuneme do administrace (Harmony → Ceník), aby ho klub upravoval sám.
+ * Ceník – data z pluginu Harmony Core (Harmony → Ceník).
+ * Dva sloupce: dospělí a student / senior (bez přepínače).
  */
-function harmony_prices(): array
+
+/** Cena položky podle názvu, např. harmony_price_of('once', 'Skupinová lekce') → „199 Kč“. */
+function harmony_price_of(string $group, string $label, string $who = 'adult'): string
 {
-    return apply_filters('harmony_prices', [
-        'valid_from' => '17. 11. 2025',
-        'adult' => [
-            'once' => [['Posilovna, 2 hodiny', '199 Kč'], ['Skupinová lekce', '199 Kč'], ['Wellness, 2 hodiny', '210 Kč'], ['Celý den bez wellness', '390 Kč']],
-            'perm' => [['Lekce, 9 + 1 zdarma', '1 800 Kč'], ['Posilovna, 8 + 2 zdarma', '1 600 Kč'], ['Wellness', '2 000 Kč']],
-            'mem' => [['Fit', '1690', 'posilovna, open gym, lekce'], ['All-in', '2190', 'vše + wellness']],
-            'half' => 'Na půl roku bez wellness jen <b>1&nbsp;390&nbsp;Kč měsíčně</b> (8&nbsp;340&nbsp;Kč najednou).',
-        ],
-        'student' => [
-            'once' => [['Posilovna, 2 hodiny', '199 Kč'], ['Skupinová lekce', '199 Kč'], ['Wellness, 2 hodiny', '210 Kč'], ['Celý den bez wellness', '290 Kč']],
-            'perm' => [['Posilovna nebo lekce, 7 + 3 zdarma', '1 400 Kč'], ['Wellness', '2 000 Kč']],
-            'mem' => [['Fit', '1390', 'posilovna, open gym, lekce'], ['All-in', '1890', 'vše + wellness']],
-            'half' => 'Na půl roku bez wellness jen <b>990&nbsp;Kč měsíčně</b> (5&nbsp;940&nbsp;Kč najednou).',
-        ],
-        'fine' => 'Permanentky a členství jsou nepřenosné a nelze je přerušit ani prodloužit. MultiSport doplatek do wellness 75 Kč. K zapůjčení ručník 20 Kč, prostěradlo 35 Kč, zámek za vratnou zálohu 50 Kč.',
-    ]);
+    if (!function_exists('harmony_get_prices')) {
+        return '';
+    }
+    foreach (harmony_get_prices()[$group] ?? [] as $row) {
+        if (mb_strtolower($row['label']) === mb_strtolower($label) || str_starts_with(mb_strtolower($row['label']), mb_strtolower($label))) {
+            return harmony_price($row[$who] ?? '');
+        }
+    }
+    return '';
 }
 
-function harmony_render_price_group(array $g): void
+function harmony_render_prices(): void
 {
-    $dl = function (array $rows) {
-        foreach ($rows as [$k, $v]) {
-            printf('<dt>%s</dt><dd>%s</dd>', esc_html($k), esc_html($v));
-        }
-    };
-    ?>
-    <div class="plan">
-        <h3>Jednou si to zkusit</h3>
-        <p class="sub">Bez závazku, platíte na recepci.</p>
-        <dl><?php $dl($g['once']); ?></dl>
-    </div>
-    <div class="plan">
-        <h3>Chodím občas</h3>
-        <p class="sub">Permanentka na 10 vstupů, platí 3 měsíce.</p>
-        <dl><?php $dl($g['perm']); ?></dl>
-    </div>
-    <div class="plan card">
-        <h3>Chci chodit pravidelně</h3>
-        <p class="sub">Členství, neomezený vstup na 30 dní.</p>
-        <div class="mem">
-            <?php foreach ($g['mem'] as [$k, $v, $x]) : ?>
-                <div><div class="k"><?php echo esc_html($k); ?><span><?php echo esc_html($x); ?></span></div><div class="p"><?php echo esc_html($v); ?><small>Kč</small></div></div>
+    if (!function_exists('harmony_get_prices')) {
+        return;
+    }
+    $p = harmony_get_prices();
+
+    $table = function (array $rows) {
+        ?>
+        <div class="ptab">
+            <div class="pr ph"><span></span><span>Dospělí</span><span>Student / senior</span></div>
+            <?php foreach ($rows as $r) : ?>
+                <div class="pr">
+                    <span><?php echo esc_html($r['label']); ?></span>
+                    <b><?php echo esc_html(harmony_price($r['adult'])); ?><?php if ($r['adult_note']) : ?><small><?php echo esc_html($r['adult_note']); ?></small><?php endif; ?></b>
+                    <b><?php echo esc_html(harmony_price($r['student'])); ?><?php if ($r['student_note']) : ?><small><?php echo esc_html($r['student_note']); ?></small><?php endif; ?></b>
+                </div>
             <?php endforeach; ?>
         </div>
-        <div class="half"><?php echo wp_kses($g['half'], ['b' => []]); ?></div>
-        <a class="btn" href="<?php echo esc_url(harmony_site('account')); ?>">Koupit členství</a>
+        <?php
+    };
+    ?>
+    <div class="prices">
+        <div class="plan">
+            <h3><?php echo esc_html($p['once_title']); ?></h3>
+            <p class="sub"><?php echo esc_html($p['once_sub']); ?></p>
+            <?php $table($p['once']); ?>
+        </div>
+        <div class="plan">
+            <h3><?php echo esc_html($p['perm_title']); ?></h3>
+            <p class="sub"><?php echo esc_html($p['perm_sub']); ?></p>
+            <?php $table($p['perm']); ?>
+        </div>
+        <div class="plan card">
+            <h3><?php echo esc_html($p['mem_title']); ?></h3>
+            <p class="sub"><?php echo esc_html($p['mem_sub']); ?></p>
+            <div class="mem">
+                <?php foreach ($p['mem'] as $m) : ?>
+                    <div>
+                        <div class="k"><?php echo esc_html($m['label']); ?><span><?php echo esc_html($m['desc']); ?></span></div>
+                        <div class="p"><?php echo esc_html(harmony_price($m['adult'], false)); ?><small>Kč</small></div>
+                        <?php if ($m['student'] !== '') : ?>
+                            <div class="ps">student / senior <b><?php echo esc_html(harmony_price($m['student'])); ?></b></div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <?php $h = $p['half'];
+            if ($h['label'] && $h['adult_month']) : ?>
+                <div class="half">
+                    <?php echo esc_html($h['label']); ?> jen <b><?php echo esc_html(harmony_price($h['adult_month'])); ?> měsíčně</b><?php if ($h['adult_total']) : ?> (<?php echo esc_html(harmony_price($h['adult_total'])); ?> najednou)<?php endif; ?><?php if ($h['student_month']) : ?>, student a senior <b><?php echo esc_html(harmony_price($h['student_month'])); ?> měsíčně</b><?php if ($h['student_total']) : ?> (<?php echo esc_html(harmony_price($h['student_total'])); ?>)<?php endif; ?><?php endif; ?>.
+                </div>
+            <?php endif; ?>
+            <a class="btn" href="<?php echo esc_url(harmony_site('account')); ?>">Koupit členství</a>
+        </div>
     </div>
-    <?php
+    <?php if ($p['fine']) : ?>
+        <p class="fine"><?php echo esc_html($p['fine']); ?></p>
+    <?php endif;
 }

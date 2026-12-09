@@ -166,3 +166,18 @@ a.person:hover .pn{text-decoration:underline;text-decoration-thickness:2px;text-
 @media (max-width:1100px){.people{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:860px){.people{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.people{grid-template-columns:repeat(2,1fr);gap:10px}.person .ini{font-size:44px}}
+
+/* Přepínač ceníku: skrytá sada cen */
+.prices[hidden]{display:none}
+
+/* Ceník ve dvou sloupcích (podle lekce.html) */
+.ptab{font-size:15px}
+.pr{display:grid;grid-template-columns:1fr 76px 76px;gap:10px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.pr b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr b+b{color:var(--muted);font-weight:600}
+.pr small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+.pr.ph{border-top:0;padding:0 0 6px;font-size:12px;font-weight:700;color:var(--muted)}
+.pr.ph span{text-align:right;line-height:1.2}
+.mem .p{margin-top:40px}
+.mem .ps{font-size:13px;opacity:.75;margin-top:10px}
+.mem .ps b{color:#fff}

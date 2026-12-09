@@ -13,7 +13,6 @@ while (have_posts()) :
     $catDefs = $core ? harmony_categories() : [];
     $level = (int) get_post_meta($id, '_harmony_level', true);
     $short = (string) get_post_meta($id, '_harmony_short', true);
-    $prices = harmony_prices();
 
     // Text bez obrázků + seznam obrázků zvlášť
     [$body, $images] = harmony_split_images(apply_filters('the_content', get_the_content()));
@@ -96,7 +95,7 @@ while (have_posts()) :
                     <div><b><span class="lvl"><?php for ($i = 1; $i <= 3; $i++) : ?><i class="<?php echo $i <= $level ? 'on' : ''; ?>"></i><?php endfor; ?></span></b><?php echo esc_html($lvlTxt); ?></div>
                 <?php endif; ?>
                 <div><b><?php echo $terms ? count($terms) . '× týdně' : '—'; ?></b><?php echo esc_html($rooms ? implode(', ', $rooms) : 'termín upřesníme'); ?></div>
-                <div><b><?php echo esc_html($prices['adult']['once'][1][1]); ?></b>jednorázově, nebo v permanentce</div>
+                <div><b><?php echo esc_html(harmony_price_of('once', 'Skupinová lekce') ?: '199 Kč'); ?></b>jednorázově, nebo v permanentce</div>
             </div>
         </div>
     </section>
