@@ -143,3 +143,26 @@ body.has-alert .lhero{padding-top:192px}
 .rel h2{font-family:"Outfit",sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em}
 .rel .lgrid{margin-top:20px}
 @media(max-width:900px){.lbody{grid-template-columns:1fr}.side{position:static}.lhero{padding-top:120px}}
+
+/* --------------------------------------------------------------------------
+ * Trenéři a lektoři (page-treneri.php)
+ * -------------------------------------------------------------------------- */
+.people-page{padding-top:48px;padding-bottom:110px}
+.people{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.person{display:flex;flex-direction:column;text-decoration:none;background:#fff}
+.person .pp{position:relative;display:block;aspect-ratio:4/5;background:var(--forest-2) center/cover}
+.person.no-img .pp{background:var(--forest)}
+.person .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:"Outfit",sans-serif;font-weight:700;font-size:64px;color:var(--lime);letter-spacing:-.03em}
+.person .badge{position:absolute;left:10px;top:10px;background:var(--lime);color:var(--forest);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.person .pb{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px}
+.person .pn{font-family:"Outfit",sans-serif;font-weight:600;font-size:19px;line-height:1.15}
+.person .pf{font-size:14px;color:var(--muted)}
+.person .pl{font-size:13px;color:var(--forest-3);font-weight:600}
+a.person:hover .pn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.person[hidden]{display:none}
+.people-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:56px;padding:28px 32px;background:var(--mineral)}
+.people-cta p{flex:1 1 320px;font-size:17px}
+.people-cta .btn.line{color:var(--forest)}
+@media (max-width:1100px){.people{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:860px){.people{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.people{grid-template-columns:repeat(2,1fr);gap:10px}.person .ini{font-size:44px}}

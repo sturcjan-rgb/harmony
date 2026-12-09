@@ -16,7 +16,7 @@
         </ul></div>
         <div><h4>Klub</h4><ul>
             <li><a href="<?php echo esc_url(harmony_link('novinky')); ?>">Novinky</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('#treneri')); ?>">Trenéři a lektoři</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('treneri')); ?>">Trenéři a lektoři</a></li>
             <li><a href="<?php echo esc_url(harmony_link('galerie')); ?>">Galerie</a></li>
             <li><a href="<?php echo esc_url(harmony_link('partneri')); ?>">Partneři</a></li>
         </ul></div>

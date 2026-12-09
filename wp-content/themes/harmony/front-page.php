@@ -176,7 +176,7 @@ $prices = harmony_prices();
                         </a>
                     <?php endforeach; ?>
                 </div>
-                <p class="more" style="margin-top:28px"><a href="<?php echo esc_url(get_post_type_archive_link('gym_trainer') ?: harmony_link('o-nas')); ?>">Všichni trenéři a lektoři</a></p>
+                <p class="more" style="margin-top:28px"><a href="<?php echo esc_url(harmony_link('treneri')); ?>">Všichni trenéři a lektoři</a></p>
             </div>
         </section>
     <?php endif; ?>

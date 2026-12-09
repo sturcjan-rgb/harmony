@@ -58,7 +58,7 @@ function harmony_default_nav(): array
         ['Ceník', harmony_link('#cenik')],
         ['O klubu', harmony_link('o-nas'), [
             ['Novinky', harmony_link('novinky')],
-            ['Trenéři a lektoři', harmony_link('#treneri')],
+            ['Trenéři a lektoři', harmony_link('treneri')],
             ['Galerie', harmony_link('galerie')],
             ['Partneři', harmony_link('partneri')],
         ]],

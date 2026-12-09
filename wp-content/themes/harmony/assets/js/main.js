@@ -96,6 +96,18 @@
     b.addEventListener('click', function () { setV(b.dataset.v); selCat = b.dataset.v || null; if (S) { renderFilters(); renderSched(); } });
   });
 
+  /* ---------- trenéři: filtr ---------- */
+  var pchips = $('#pchips');
+  if (pchips) $$('button', pchips).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = b.dataset.r;
+      $$('button', pchips).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      $$('.people .person').forEach(function (p) {
+        p.hidden = !!r && (' ' + p.dataset.roles + ' ').indexOf(' ' + r + ' ') === -1;
+      });
+    });
+  });
+
   /* ---------- ceník ---------- */
   $$('.toggle button').forEach(function (b) {
     b.addEventListener('click', function () {
