@@ -131,3 +131,61 @@ function harmony_icon(string $name): string
     ];
     return $icons[$name] ?? '';
 }
+
+/* ==========================================================================
+ * Obrázky z obsahu: vytáhnout z textu a vrátit zvlášť (detail lekce)
+ * ========================================================================== */
+
+/**
+ * @return array{0: string, 1: array<int, array{thumb: string, full: string, alt: string}>}
+ */
+function harmony_split_images(string $html): array
+{
+    $images = [];
+    if (!class_exists('DOMDocument') || trim($html) === '') {
+        return [$html, $images];
+    }
+
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="utf-8"?><div id="harmony-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    $xp = new DOMXPath($doc);
+
+    foreach (iterator_to_array($xp->query('//img')) as $img) {
+        /** @var DOMElement $img */
+        $src = $img->getAttribute('src');
+        if (!$src || str_contains($src, 'emoji')) {
+            continue;
+        }
+        $thumb = $src;
+        $full = $src;
+        if (preg_match('/wp-image-(\d+)/', $img->getAttribute('class'), $m)) {
+            $thumb = wp_get_attachment_image_url((int) $m[1], 'thumbnail') ?: $src;
+            $full = wp_get_attachment_image_url((int) $m[1], 'large') ?: $src;
+        }
+        $images[] = ['thumb' => $thumb, 'full' => $full, 'alt' => $img->getAttribute('alt')];
+        $img->parentNode->removeChild($img);
+    }
+
+    // Prázdné obaly po obrázcích (figure, odkazy, odstavce, bloky WPBakery)
+    $q = '//*[self::figure or self::a or self::p or self::div or self::span][not(normalize-space()) and not(.//img) and not(.//iframe) and not(.//video) and not(.//input)]';
+    for ($pass = 0; $pass < 4; $pass++) {
+        $nodes = iterator_to_array($xp->query($q));
+        if (!$nodes) {
+            break;
+        }
+        foreach ($nodes as $n) {
+            if ($n->getAttribute('id') !== 'harmony-root' && $n->parentNode) {
+                $n->parentNode->removeChild($n);
+            }
+        }
+    }
+
+    $root = $doc->getElementById('harmony-root');
+    $out = '';
+    foreach ($root ? $root->childNodes : [] as $child) {
+        $out .= $doc->saveHTML($child);
+    }
+    return [$out, $images];
+}

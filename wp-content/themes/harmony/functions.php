@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
-define('HARMONY_THEME_VERSION', '0.1.0');
+define('HARMONY_THEME_VERSION', '0.1.1');
 
 require_once get_template_directory() . '/inc/site.php';
 require_once get_template_directory() . '/inc/nav.php';
