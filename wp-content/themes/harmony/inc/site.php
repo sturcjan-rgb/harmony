@@ -1,0 +1,133 @@
+<?php
+defined('ABSPATH') || exit;
+
+/* ==========================================================================
+ * Údaje o klubu a pomocné funkce šablony
+ * ========================================================================== */
+
+function harmony_site(string $key): string
+{
+    $site = apply_filters('harmony_site', [
+        'phone' => '773 994 994',
+        'phone_href' => '+420773994994',
+        'email' => 'info@harmonypisek.cz',
+        'street' => 'Gregorova 2599',
+        'city' => '397 01 Písek',
+        'map' => 'https://mapy.cz/?q=Gregorova%202599%20P%C3%ADsek',
+        'facebook' => 'https://www.facebook.com/Harmony-Wellness-club-P%C3%ADsek-174623809243578/',
+        'booking' => 'https://memberzone.cz/HARMONYpisek/StudioveHodiny.aspx',
+        'account' => 'https://memberzone.cz/HARMONYpisek/Uvod.aspx',
+        'operator' => 'Provozovatel IVAN SVATOŠ a.s., IČO 25151673',
+        'logo' => 'https://harmonypisek.cz/wp-content/uploads/2024/03/harmony2024.png',
+    ]);
+    return $site[$key] ?? '';
+}
+
+/**
+ * Odkaz na stránku podle její adresy (slug). Funguje i na stagingu s „ošklivými“ adresami.
+ * Kotvy na úvodní stránce: harmony_link('#rozvrh').
+ */
+function harmony_link(string $path): string
+{
+    if (str_starts_with($path, '#')) {
+        return is_front_page() ? $path : home_url('/') . $path;
+    }
+    if ($path === 'novinky') {
+        $posts_page = (int) get_option('page_for_posts');
+        if ($posts_page) {
+            return get_permalink($posts_page);
+        }
+    }
+    $page = get_page_by_path(trim($path, '/'));
+    return $page ? get_permalink($page) : home_url('/' . trim($path, '/') . '/');
+}
+
+function harmony_harmony_core_active(): bool
+{
+    return function_exists('harmony_get_range');
+}
+
+/** Pondělí aktuálního týdne (Y-m-d). */
+function harmony_week_monday(): string
+{
+    $today = new DateTimeImmutable(harmony_today(), wp_timezone());
+    return $today->modify('-' . ((int) $today->format('N') - 1) . ' days')->format('Y-m-d');
+}
+
+/** Minuty od půlnoci z „HH:MM“. */
+function harmony_min(string $hm): int
+{
+    [$h, $m] = array_map('intval', explode(':', $hm . ':0'));
+    return $h * 60 + $m;
+}
+
+/** CSS třída barvy podle hlavní kategorie lekce. */
+function harmony_cat_class(array $cats): string
+{
+    return $cats ? 'c-' . $cats[0] : 'c-none';
+}
+
+/* ==========================================================================
+ * Lišta „Pozor, změna“ – dnešní změny v rozvrhu a otevírací době
+ * ========================================================================== */
+
+function harmony_alert_text(): string
+{
+    static $text = null;
+    if ($text !== null) {
+        return $text;
+    }
+    $text = '';
+    if (!harmony_harmony_core_active()) {
+        return $text;
+    }
+
+    $today = harmony_today();
+    $parts = [];
+    foreach (harmony_get_day($today) as $i) {
+        $o = $i['original'] ?? [];
+        switch ($i['status']) {
+            case 'sub':
+                $parts[] = sprintf('%s v %s místo %s vede %s.', $i['class'], harmony_t($i['start']), $o['trainer'] ?: 'lektora', $i['trainer']);
+                break;
+            case 'cancel':
+                $parts[] = sprintf('%s v %s se ruší.', $i['class'], harmony_t($i['start']));
+                break;
+            case 'move':
+                $parts[] = sprintf('%s se přesouvá z %s na %s.', $i['class'], harmony_t($o['start'] ?? ''), harmony_t($i['start']));
+                break;
+            case 'room':
+                $parts[] = sprintf('%s v %s je v sále %s.', $i['class'], harmony_t($i['start']), $i['room']);
+                break;
+            case 'extra':
+                $parts[] = sprintf('Navíc %s v %s.', $i['class'], harmony_t($i['start']));
+                break;
+        }
+    }
+    foreach (harmony_get_hours()['places'] as $p) {
+        $h = harmony_hours_for($today, $p['key']);
+        if ($h['source'] !== 'week') {
+            $parts[] = sprintf('%s: %s%s.', $p['name'], harmony_hours_text($h), $h['label'] ? ' (' . $h['label'] . ')' : '');
+        }
+    }
+
+    if ($parts) {
+        $d = new DateTimeImmutable($today, wp_timezone());
+        $text = 'Dnes ' . mb_strtolower(harmony_day_short()[(int) $d->format('N')]) . ' ' . harmony_format_date($today) . ': ' . implode(' ', $parts);
+    }
+    return $text;
+}
+
+/* ==========================================================================
+ * Ikony
+ * ========================================================================== */
+
+function harmony_icon(string $name): string
+{
+    $icons = [
+        'calendar' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+        'phone' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+        'user' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    ];
+    return $icons[$name] ?? '';
+}

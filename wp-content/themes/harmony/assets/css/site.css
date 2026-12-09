@@ -1,0 +1,100 @@
+/* ==========================================================================
+ * Doplňky k prototypu pro WordPress: vnitřní stránky, obsah, změny v rozvrhu
+ * ========================================================================== */
+
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--lime);color:var(--forest);padding:8px 14px;border-radius:999px;font-weight:700}
+.skip:focus{left:12px}
+.c-none{--c:#C9D3CC}
+
+/* Admin lišta přihlášeného uživatele nesmí překrýt fixní hlavičku */
+.admin-bar #hdr{top:32px}
+@media (max-width:782px){.admin-bar #hdr{top:46px}}
+
+/* Hlavička na vnitřních stránkách je plná od začátku */
+body.inner #hdr{background:rgba(247,249,245,.97)}
+body.inner #hdr .logo img{filter:none}
+
+/* Položka menu bez podmenu z WP menu */
+.nav>ul>li.current-menu-item>a::after{right:0}
+
+/* --------------------------------------------------------------------------
+ * Pás s nadpisem
+ * -------------------------------------------------------------------------- */
+.page-hero{background:var(--forest);color:#fff;padding:150px 0 56px}
+body.has-alert .page-hero{padding-top:192px}
+.page-hero h1{font-family:"Outfit",system-ui,sans-serif;font-weight:700;letter-spacing:-.03em;font-size:clamp(38px,5.4vw,80px);line-height:1}
+.page-hero .kicker{color:var(--lime);font-weight:700;font-size:14px;margin-bottom:12px}
+.page-hero .sub{max-width:620px;margin-top:16px;opacity:.85;font-size:18px}
+
+/* --------------------------------------------------------------------------
+ * Obsah stránek a článků (i převzatý obsah ze starého webu)
+ * -------------------------------------------------------------------------- */
+.entry{padding-top:64px;padding-bottom:110px}
+.entry-content{max-width:760px}
+.entry-content>*+*{margin-top:1.1em}
+.entry-content h2,.entry-content h3,.entry-content h4{font-family:"Outfit",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.15;margin-top:1.8em}
+.entry-content h2{font-size:clamp(28px,3vw,38px);font-weight:700}
+.entry-content h3{font-size:24px;font-weight:600}
+.entry-content h4{font-size:19px;font-weight:600}
+.entry-content a{color:var(--forest-3);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.entry-content ul,.entry-content ol{padding-left:1.3em}
+.entry-content li+li{margin-top:.35em}
+.entry-content img{height:auto}
+.entry-content table{width:100%;border-collapse:collapse;font-size:16px}
+.entry-content th,.entry-content td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.entry-content blockquote{border-left:3px solid var(--lime);padding-left:18px;color:var(--muted)}
+.entry-content iframe{max-width:100%}
+/* Převzatý obsah z WPBakery může být širší než text */
+.entry-content .vc_row,.entry-content .wpb_row{max-width:none}
+.entry-thumb{margin-bottom:40px;max-width:1000px}
+.entry-thumb img{width:100%;height:auto}
+.entry-portrait{float:right;width:min(320px,40%);margin:0 0 24px 32px}
+.entry-when{margin-top:56px;padding:28px 32px;background:var(--mineral);max-width:760px}
+.entry-when h2{font-family:"Outfit",system-ui,sans-serif;font-size:24px;font-weight:600;margin-bottom:12px}
+.entry-when ul{list-style:none;margin-bottom:20px}
+.entry-when li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.entry .btn.line{color:var(--forest)}
+
+/* --------------------------------------------------------------------------
+ * Výpis novinek
+ * -------------------------------------------------------------------------- */
+.archive{padding-top:64px;padding-bottom:110px}
+.nw-img{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--mineral);margin-bottom:6px}
+.nw-img img{width:100%;height:100%;object-fit:cover}
+.archive .news{row-gap:48px}
+.pager{margin-top:56px}
+.pager .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.pager .page-numbers{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 12px;border-radius:999px;background:var(--mineral);text-decoration:none;font-weight:700}
+.pager .page-numbers.current{background:var(--forest);color:#fff}
+
+/* --------------------------------------------------------------------------
+ * Změny v rozvrhu (záskok, zrušeno…)
+ * -------------------------------------------------------------------------- */
+.upcoming li.cancel .t,.upcoming li.cancel .n{text-decoration:line-through;opacity:.55}
+.upcoming li.cancel .l{color:#F0A090}
+.upcoming li.none{display:block;opacity:.7}
+.today-title{min-height:1em}
+.block.st-cancel{background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.block.st-cancel .bn{text-decoration:line-through}
+.block .flag,.list .flag{display:inline-block;font-size:11px;font-weight:800;background:var(--forest);color:var(--lime);padding:1px 7px;border-radius:99px;margin-top:2px;white-space:nowrap;align-self:flex-start}
+.list .flag{background:var(--lime);color:var(--forest);margin-left:6px}
+.list li.st-cancel .n,.list li.st-cancel .t{text-decoration:line-through;opacity:.55}
+.list .note-l{grid-column:2;font-size:13px;opacity:.75}
+
+/* Otevírací doba */
+.hours td small{opacity:.65;font-weight:500;margin-left:6px}
+.hours tr.special td:last-child{color:#FFD9A0}
+
+/* Úvodní stránka s alertem: hero začíná pod lištou */
+body.has-alert .hero>.wrap{padding-top:182px}
+@media (max-width:960px){body.has-alert .hero>.wrap{padding-top:150px}}
+
+/* Trenér jako odkaz */
+a.tr{text-decoration:none}
+a.tr:hover h3{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:700px){
+  .entry-portrait{float:none;width:100%;margin:0 0 24px}
+  .page-hero{padding:120px 0 40px}
+}

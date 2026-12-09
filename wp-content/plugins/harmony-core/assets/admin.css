@@ -1,0 +1,55 @@
+.harmony-wrap .description { max-width: 760px; }
+.harmony-wrap h2 { margin-top: 2em; }
+
+.harmony-table { margin-top: 8px; }
+.harmony-table td, .harmony-table th { vertical-align: middle; }
+.harmony-table select, .harmony-table input[type=text], .harmony-table input[type=url] { width: 100%; max-width: 100%; }
+.harmony-schedule .col-day { width: 236px; }
+.harmony-schedule .col-time { width: 96px; }
+.harmony-schedule .col-room { width: 110px; }
+.harmony-schedule .col-cap { width: 80px; }
+.harmony-schedule .col-cap input { width: 70px; }
+.harmony-schedule .col-act { width: 32px; }
+.harmony-remove-row { color: #b32d2e; }
+
+.harmony-filter { display: flex; gap: 4px; align-items: center; margin: 16px 0 4px; }
+.harmony-filter span { margin-right: 6px; color: #50575e; }
+.harmony-filter .is-active { background: #2271b1; border-color: #2271b1; color: #fff; }
+
+.harmony-places { display: flex; flex-wrap: wrap; gap: 16px; }
+.harmony-card { background: #fff; border: 1px solid #dcdcde; border-radius: 4px; padding: 12px 16px; }
+.harmony-card h3 { margin: 0 0 8px; }
+.harmony-week th { text-align: left; padding-right: 12px; font-weight: 500; }
+.harmony-week tr.is-closed input[type=time] { opacity: .35; }
+
+.harmony-exceptions tr.is-past td { opacity: .5; }
+
+.harmony-type-radios { display: flex; flex-wrap: wrap; gap: 6px; }
+.harmony-pill { border: 1px solid #c3c4c7; border-radius: 999px; padding: 4px 12px; cursor: pointer; background: #fff; }
+.harmony-pill input { margin: 0 4px 0 0; }
+.harmony-pill.is-checked { background: #2271b1; border-color: #2271b1; color: #fff; }
+
+.harmony-submit .button { width: 100%; text-align: center; }
+.harmony-muted { color: #8c8f94; }
+
+.harmony-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; background: #f0f0f1; }
+.harmony-badge-sub { background: #e6f1fb; color: #0c447c; }
+.harmony-badge-cancel { background: #fcebeb; color: #791f1f; }
+.harmony-badge-move, .harmony-badge-room { background: #faeeda; color: #633806; }
+.harmony-badge-extra { background: #eaf3de; color: #27500a; }
+
+.harmony-trainer-name { margin-top: 4px; }
+.harmony-week td { padding: 2px 4px; }
+.harmony-second { white-space: nowrap; color: #50575e; }
+.harmony-day-note { width: 190px; }
+.harmony-week tr.is-closed .harmony-second input { opacity: .35; }
+
+.harmony-days { white-space: nowrap; }
+.harmony-daypill { display: inline-block; margin-right: 2px; cursor: pointer; }
+.harmony-daypill input { position: absolute; opacity: 0; pointer-events: none; }
+.harmony-daypill span { display: inline-block; min-width: 26px; text-align: center; padding: 3px 0; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; font-size: 12px; }
+.harmony-daypill input:checked + span { background: #2271b1; border-color: #2271b1; color: #fff; }
+.harmony-daypill input:focus-visible + span { outline: 2px solid #2271b1; outline-offset: 1px; }
+.harmony-row-actions { white-space: nowrap; }
+.harmony-dup-row { color: #2271b1; }
+.harmony-schedule .col-act { width: 56px; }

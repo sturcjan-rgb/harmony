@@ -1,0 +1,50 @@
+</main>
+
+<footer class="site-footer">
+    <div class="wrap fcols">
+        <div><h4>Cvičení</h4><ul>
+            <li><a href="<?php echo esc_url(harmony_link('#cviceni')); ?>">Posilovna</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#lekce')); ?>">Skupinové lekce</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#treneri')); ?>">Osobní trénink</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('brazilske-jiu-jitsu')); ?>">Brazilské jiu-jitsu</a></li>
+        </ul></div>
+        <div><h4>Wellness a děti</h4><ul>
+            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Sauna a bazének</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Masáže</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Solárium</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('cviceni-pro-deti')); ?>">Kroužky pro děti</a></li>
+        </ul></div>
+        <div><h4>Klub</h4><ul>
+            <li><a href="<?php echo esc_url(harmony_link('novinky')); ?>">Novinky</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#treneri')); ?>">Trenéři a lektoři</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('galerie')); ?>">Galerie</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('partneri')); ?>">Partneři</a></li>
+        </ul></div>
+        <div><h4>Rezervace</h4><ul>
+            <li><a href="<?php echo esc_url(harmony_link('#rozvrh')); ?>">Rozvrh</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('online-profil-rezervace')); ?>">Jak rezervovat</a></li>
+            <li><a href="<?php echo esc_url(harmony_site('account')); ?>">Můj účet</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('#cenik')); ?>">Ceník</a></li>
+        </ul></div>
+        <div><h4>Kontakt</h4><ul>
+            <li><a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><?php echo esc_html(harmony_site('phone')); ?></a></li>
+            <li><a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><?php echo esc_html(harmony_site('email')); ?></a></li>
+            <li><?php echo esc_html(harmony_site('street')); ?>, Písek</li>
+            <li><a href="<?php echo esc_url(harmony_link('#kontakt')); ?>">Otevírací doba</a></li>
+        </ul></div>
+    </div>
+    <div class="wrap fbot">
+        <span>© <?php echo esc_html(wp_date('Y')); ?> Harmony Sport &amp; Relax Club Písek · <?php echo esc_html(harmony_site('operator')); ?></span>
+        <span><a href="<?php echo esc_url(harmony_link('vop')); ?>">Obchodní podmínky</a><?php if ($pp = get_privacy_policy_url()) : ?> · <a href="<?php echo esc_url($pp); ?>">Ochrana osobních údajů</a><?php endif; ?></span>
+    </div>
+</footer>
+
+<nav class="tabbar" aria-label="Rychlé akce">
+    <a class="main" href="<?php echo esc_url(harmony_link('#rozvrh')); ?>"><?php echo harmony_icon('calendar'); ?>Rozvrh a rezervace</a>
+    <a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><?php echo harmony_icon('phone'); ?>Zavolat</a>
+    <a href="<?php echo esc_url(harmony_site('account')); ?>"><?php echo harmony_icon('user'); ?>Můj účet</a>
+</nav>
+
+<?php wp_footer(); ?>
+</body>
+</html>

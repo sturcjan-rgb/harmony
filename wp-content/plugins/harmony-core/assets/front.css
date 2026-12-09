@@ -1,0 +1,23 @@
+/* Základní vzhled – nová šablona ho přepíše (filtr harmony_load_front_css). */
+.hc-schedule { display: grid; gap: 1.5rem; }
+.hc-day-title { margin: 0 0 .5rem; font-size: 1.1rem; }
+.hc-lessons { list-style: none; margin: 0; padding: 0; }
+.hc-lesson { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid rgba(0,0,0,.08); }
+.hc-time { font-variant-numeric: tabular-nums; min-width: 6.5rem; font-weight: 600; }
+.hc-name { font-weight: 600; }
+.hc-trainer, .hc-room, .hc-note { opacity: .75; }
+.hc-flag { font-size: .8rem; font-weight: 600; padding: .1rem .5rem; border-radius: 3px; background: #e6f1fb; color: #0c447c; }
+.hc-status-cancel .hc-name, .hc-status-cancel .hc-time { text-decoration: line-through; opacity: .6; }
+.hc-status-cancel .hc-flag { background: #fcebeb; color: #791f1f; }
+.hc-status-move .hc-flag, .hc-status-room .hc-flag { background: #faeeda; color: #633806; }
+.hc-status-extra .hc-flag { background: #eaf3de; color: #27500a; }
+.hc-book { margin-left: auto; }
+.hc-closed { font-weight: 600; color: #791f1f; }
+.hc-changes { border-left: 4px solid #ba7517; padding: .75rem 1rem; background: #faeeda; color: #412402; }
+.hc-changes h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.hc-changes ul { margin: 0; padding-left: 1rem; }
+.hc-hours-now.is-open { color: #27500a; font-weight: 600; }
+.hc-hours-now.is-closed { color: #791f1f; font-weight: 600; }
+.hc-hours-week th { text-align: left; padding-right: 1.5rem; font-weight: 400; }
+.hc-hours-week .is-today { font-weight: 700; }
+.hc-hours-week .is-special td { color: #633806; }
