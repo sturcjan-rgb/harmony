@@ -2,15 +2,15 @@
 /** Pro děti – rozcestník programů. */
 get_header();
 the_post();
-harmony_sub_hero('Pro děti', 'Pohybový kroužek, jiu-jitsu, příměstské tábory a lekce pro maminky s miminky.', [
+harmony_sub_hero('Pro děti', 'Pohybový kroužek, jiu-jitsu a lekce pro maminky s miminky.', [
     ['7–13 let', 'kroužek Kids Academy'],
     ['Zdarma', 'první trénink jiu-jitsu'],
-    ['2× léto', 'příměstské tábory'],
+    ['Středa', 'Mama & Mimi Flow'],
 ]);
 $programs = [
     ['Harmony Sport Kids Academy', '7–13 let', 'Všestranný pohybový kroužek: míčové sporty, gymnastika, atletika, týmové hry, základy sebeobrany a silového tréninku.', [['Pátek', '14:30–15:25']], '2 990 Kč za pololetí, 5 600 Kč za celý rok (1× týdně)', harmony_link('cviceni-pro-deti'), 'Kroužek a přihláška'],
     ['Brazilské jiu-jitsu pro děti', 'od 6 let', 'Sebevědomí, sebeobrana, disciplína a respekt. První trénink na zkoušku zdarma, stačí se nahlásit předem.', [['Úterý', '15:00–16:00'], ['Pátek', '14:30–15:30']], '2 990 Kč za pololetí (1× týdně), 4 990 Kč (2× týdně)', harmony_link('jiu-jitsu') . '#deti', 'Jiu-jitsu pro děti'],
-    ['Příměstský tábor', 'léto', 'Pestrý program plný sportu, výletů do přírody a zábavy. Tábory 2026 už proběhly, termíny na rok 2027 zveřejníme.', [['2026', '20.–24. 7. a 10.–14. 8.']], 'přihlášky na recepci', harmony_link('cviceni-pro-deti'), 'Více o táborech'],
+    // Příměstský tábor – skrytý, dokud nebudou termíny 2027
     ['Mama & Mimi Flow', 'maminky s miminky', 'Dech, core, pilates a silové cvičení s respektem k tělu po porodu. Miminka vítána, max. 10 na lekci.', [['Středa', '10:00']], (harmony_price_of('once', 'Skupinová lekce') ?: '199 Kč') . ' za lekci', harmony_link('cviceni-pro-maminky'), 'Lekce pro maminky'],
 ];
 ?>

@@ -2,6 +2,7 @@
 /** Brazilské jiu-jitsu – dospělí i děti. */
 get_header();
 the_post();
+[$harmony_body, $harmony_photos] = harmony_content_with_band();
 harmony_sub_hero('Brazilské jiu-jitsu', 'BJJ v Písku pro nováčky i pokročilé, pro dospělé i děti. Trénujeme na tatami ve fight zóně v sále 2.', [
     ['3× týdně', 'tréninky dospělých'],
     ['2× týdně', 'tréninky dětí'],
@@ -10,6 +11,7 @@ harmony_sub_hero('Brazilské jiu-jitsu', 'BJJ v Písku pro nováčky i pokročil
 ], '<a href="' . esc_url(harmony_link('cviceni')) . '">Cvičení</a> / Jiu-jitsu');
 $athlete = get_page_by_path('stepan-kroupa-bjj', OBJECT, 'gym_trainer');
 ?>
+<div class="wrap"><?php harmony_photo_band($harmony_photos); ?></div>
 <div class="wrap">
     <div class="bjj-times">
         <article class="prog">
@@ -36,7 +38,7 @@ $athlete = get_page_by_path('stepan-kroupa-bjj', OBJECT, 'gym_trainer');
         </article>
     </div>
     <div class="lbody">
-        <div><div class="lbody-text"><?php the_content(); ?></div></div>
+        <div><div class="lbody-text"><?php echo $harmony_body; // phpcs:ignore ?></div></div>
         <aside class="side">
             <h3>Poprvé na tréninku?</h3>
             <p class="side-p">Doražte 15–20 minut předem, nebo se ozvěte dopředu. Rádi vás provedeme.</p>

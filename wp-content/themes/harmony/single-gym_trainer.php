@@ -59,7 +59,7 @@ while (have_posts()) :
                     <?php if ($m['instagram']) : ?><div><b><a href="https://www.instagram.com/<?php echo esc_attr(ltrim($m['instagram'], '@')); ?>/" rel="noopener"><?php echo esc_html('@' . ltrim($m['instagram'], '@')); ?></a></b>Instagram</div><?php endif; ?>
                 </div>
             </div>
-            <?php if (has_post_thumbnail()) : ?>
+            <?php if (harmony_trainer_photo($id)) : ?>
                 <figure class="tphoto"><?php the_post_thumbnail('harmony-portrait', ['alt' => esc_attr($name)]); ?></figure>
             <?php endif; ?>
         </div>

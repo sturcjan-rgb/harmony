@@ -249,13 +249,13 @@ function harmony_people_grid(array $posts, string $badge = ''): void
     }
     echo '<div class="people">';
     foreach ($posts as $t) {
-        $img = get_the_post_thumbnail_url($t, 'harmony-portrait');
+        $img = harmony_trainer_photo($t);
         printf(
             '<a class="person%s" href="%s"><span class="pp"%s>%s</span><span class="pb"><span class="pn">%s</span>%s</span></a>',
             $img ? '' : ' no-img',
             esc_url(get_permalink($t)),
             $img ? ' style="background-image:url(\'' . esc_url($img) . '\')"' : '',
-            ($badge ? '<span class="badge">' . esc_html($badge) . '</span>' : '') . ($img ? '' : '<span class="ini">' . esc_html(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', get_the_title($t)), 0, 2)))) . '</span>'),
+            ($badge ? '<span class="badge">' . esc_html($badge) . '</span>' : '') . ($img ? '' : '<span class="ini">' . esc_html(harmony_initials(get_the_title($t))) . '</span>'),
             esc_html(get_the_title($t)),
             ($f = get_post_meta($t->ID, '_harmony_focus', true)) ? '<span class="pf">' . esc_html($f) . '</span>' : ''
         );
@@ -326,3 +326,43 @@ add_filter('the_content', function (string $c): string {
     $c = preg_replace('~\[/?(vc_|gym_|rs_|layerslider|ultimate_|ult_|bsf-)[^\]]*\]~', '', $c);
     return $c;
 }, 9);
+
+/** Profilovka trenéra – URL, nebo '' když žádná není nebo je to zástupný obrázek (silueta z fotobanky apod.). */
+function harmony_trainer_photo($t, string $size = 'harmony-portrait'): string
+{
+    $id = get_post_thumbnail_id($t);
+    if (!$id) {
+        return '';
+    }
+    $file = (string) get_post_meta($id, '_wp_attached_file', true);
+    if (preg_match('~silhouette|placeholder|avatar|no-?image|shutterstock|\d{3}nw-\d+~i', $file)) {
+        return '';
+    }
+    return (string) wp_get_attachment_image_url($id, $size);
+}
+
+/** Iniciály ze jména („Bc. Iva Kroupová“ → „IK“). */
+function harmony_initials(string $name): string
+{
+    $words = array_values(array_filter(preg_split('/\s+/', $name), fn($w) => !str_ends_with($w, '.')));
+    return mb_strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice($words, 0, 2))));
+}
+
+/** Obsah stránky bez obrázků + pás fotek z nich (fotky se mění v editoru stránky). */
+function harmony_content_with_band(): array
+{
+    [$body, $images] = harmony_split_images(apply_filters('the_content', get_the_content()));
+    return [$body, array_slice($images, 0, 4)];
+}
+
+function harmony_photo_band(array $images): void
+{
+    if (!$images) {
+        return;
+    }
+    printf('<div class="pband n%d">', count($images));
+    foreach ($images as $im) {
+        printf('<a href="%s" class="pb-i"><img src="%s" alt="%s" loading="lazy"></a>', esc_url($im['full']), esc_url($im['full']), esc_attr($im['alt']));
+    }
+    echo '</div>';
+}

@@ -31,7 +31,7 @@ foreach (get_posts(['post_type' => 'gym_trainer', 'post_status' => 'publish', 'n
     $people[] = [
         'name' => get_the_title($t),
         'url' => get_permalink($t),
-        'img' => get_the_post_thumbnail_url($t, 'harmony-portrait'),
+        'img' => harmony_trainer_photo($t),
         'focus' => get_post_meta($t->ID, '_harmony_focus', true),
         'lessons' => $lessons,
         'roles' => array_values(array_filter([$personal ? 'personal' : '', $lessons ? 'lektor' : '', $maser ? 'maser' : '', $athlete ? 'zavodnik' : ''])),

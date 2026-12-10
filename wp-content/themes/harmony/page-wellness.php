@@ -2,6 +2,7 @@
 /** Wellness: sauna, pára, bazének, masáže, solárium + otevírací doba wellness živě. */
 get_header();
 the_post();
+[$harmony_body, $harmony_photos] = harmony_content_with_band();
 $core = harmony_harmony_core_active();
 $well = harmony_price_of('once', 'Wellness') ?: '210 Kč';
 harmony_sub_hero('Wellness', 'Finská a parní sauna, ochlazovací bazének, odpočívárna, masáže a solárium. Po tréninku i místo něj.', [
@@ -12,6 +13,7 @@ harmony_sub_hero('Wellness', 'Finská a parní sauna, ochlazovací bazének, odp
 ]);
 $masers = get_posts(['post_type' => 'gym_trainer', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => '_harmony_maser', 'meta_value' => '1', 'orderby' => 'title', 'order' => 'ASC']);
 ?>
+<div class="wrap"><?php harmony_photo_band($harmony_photos); ?></div>
 <?php if ($core) : ?>
     <section id="wellness" class="well-week">
         <div class="wrap">
@@ -37,7 +39,7 @@ $masers = get_posts(['post_type' => 'gym_trainer', 'post_status' => 'publish', '
 
 <div class="wrap">
     <div class="lbody">
-        <div><div class="lbody-text"><?php the_content(); ?></div></div>
+        <div><div class="lbody-text"><?php echo $harmony_body; // phpcs:ignore ?></div></div>
         <aside class="side">
             <h3>Kolik to stojí</h3>
             <?php harmony_price_table([

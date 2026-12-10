@@ -50,7 +50,6 @@ function harmony_default_nav(): array
         ['Děti', harmony_link('deti'), [
             ['Kids Academy 7–13 let', harmony_link('cviceni-pro-deti')],
             ['Jiu-jitsu pro děti', harmony_link('jiu-jitsu') . '#deti'],
-            ['Příměstský tábor', harmony_link('cviceni-pro-deti')],
             ['Mama & Mimi Flow', harmony_link('cviceni-pro-maminky')],
         ]],
         ['Jiu-jitsu', harmony_link('jiu-jitsu')],

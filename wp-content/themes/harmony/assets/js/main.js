@@ -122,6 +122,7 @@
   try { S = dataEl ? JSON.parse(dataEl.textContent) : null; } catch (e) { S = null; }
   var selCat = null;
   var selDay = null;
+  var dayBeforeFilter = null;
 
   if (S && S.days && S.days.length) {
     var todayIdx = S.days.findIndex(function (d) { return d.date === todayStr; });
@@ -137,7 +138,7 @@
       return '<button type="button" role="tab" aria-selected="' + (i === selDay) + '" data-i="' + i + '"><b>' + esc(d.short) + '</b><span>' + esc(d.dm) + '</span></button>';
     }).join('') + '<button type="button" role="tab" class="wk-btn" aria-selected="' + (selDay === 'week') + '" data-i="week"><b>Celý týden</b></button>';
     $$('button', el).forEach(function (b) {
-      b.addEventListener('click', function () { selDay = b.dataset.i === 'week' ? 'week' : +b.dataset.i; renderDays(); renderSched(); });
+      b.addEventListener('click', function () { selDay = b.dataset.i === 'week' ? 'week' : +b.dataset.i; dayBeforeFilter = null; renderDays(); renderSched(); });
     });
   }
 
@@ -149,6 +150,10 @@
     $$('[data-c]', el).forEach(function (b) {
       b.addEventListener('click', function () {
         selCat = selCat === b.dataset.c ? null : b.dataset.c;
+        // Filtr skupiny ukazuje celý týden; po zrušení filtru zpět na den, který byl vybraný
+        if (selCat && selDay !== 'week') { dayBeforeFilter = selDay; selDay = 'week'; }
+        else if (!selCat && dayBeforeFilter !== null) { selDay = dayBeforeFilter; dayBeforeFilter = null; }
+        renderDays();
         renderFilters();
         renderSched();
       });
