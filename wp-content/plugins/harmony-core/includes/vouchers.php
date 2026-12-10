@@ -5,8 +5,8 @@
  * Tok: objednávka z webu (bez kódu) → recepce pošle výzvu k platbě (QR Platba) nebo zákazník zaplatí na recepci
  * → „Zaplaceno“ vygeneruje jedinečný kód a platnost → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
  *
- * Ochrana: kód vzniká až po zaplacení (z objednávky se nedá poukaz „vyrobit“), je náhodný (8 znaků z 31 = ~10^12 možností)
- * s kontrolním znakem, eviduje se v databázi se stavem a platností; uplatnit jde jen jednou. QR na poukazu obsahuje jen kód.
+ * Ochrana: kód vzniká až po zaplacení (z objednávky se nedá poukaz „vyrobit“), je náhodný (5 znaků z 32 = ~33 milionů možností),
+ * ověřuje se jen v administraci, eviduje se v databázi se stavem a platností; uplatnit jde jen jednou. QR na poukazu obsahuje jen kód.
  */
 
 defined('ABSPATH') || exit;
@@ -79,50 +79,34 @@ function harmony_voucher_money(int $v): string
     return number_format($v, 0, ',', ' ') . ' Kč';
 }
 
-/** Náhodný kód HM-XXXX-XXXX + kontrolní znak (odhalí překlep při ručním zadání). */
+const HARMONY_VOUCHER_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 znaků, bez záměnných 0/O a 1/I
+
+/** Náhodný 5znakový kód, např. 8TW8P (32^5 ≈ 33 milionů kombinací). */
 function harmony_voucher_new_code(): string
 {
-    $abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // bez 0/O, 1/I
     do {
-        $raw = '';
-        for ($i = 0; $i < 8; $i++) {
-            $raw .= $abc[random_int(0, strlen($abc) - 1)];
+        $code = '';
+        for ($i = 0; $i < 5; $i++) {
+            $code .= HARMONY_VOUCHER_ABC[random_int(0, strlen(HARMONY_VOUCHER_ABC) - 1)];
         }
-        $sum = 0;
-        foreach (str_split($raw) as $k => $ch) {
-            $sum += ($k + 1) * strpos($abc, $ch);
-        }
-        $code = 'HM-' . substr($raw, 0, 4) . '-' . substr($raw, 4) . $abc[$sum % strlen($abc)];
     } while (harmony_voucher_by_code($code));
     return $code;
 }
 
+/** Úprava zadaného kódu: velká písmena, bez mezer a pomlček. Starší testovací kódy HM-XXXX-XXXXX zůstávají platné. */
 function harmony_voucher_normalize_code(string $c): string
 {
     $c = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $c));
-    $c = strtr($c, ['O' => '0', 'I' => '1']);
-    if (str_starts_with($c, 'HM')) {
-        $c = substr($c, 2);
+    if (strlen($c) === 11 && str_starts_with($c, 'HM')) {
+        return 'HM-' . substr($c, 2, 4) . '-' . substr($c, 6);
     }
-    return strlen($c) === 9 ? 'HM-' . substr($c, 0, 4) . '-' . substr($c, 4) : '';
+    return strlen($c) === 5 ? $c : '';
 }
 
+/** Tvar kódu: 5 znaků ze sady (0, O, 1, I se nepoužívají). */
 function harmony_voucher_code_valid(string $code): bool
 {
-    $abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    $raw = str_replace(['HM-', '-'], '', $code);
-    if (strlen($raw) !== 9) {
-        return false;
-    }
-    $sum = 0;
-    foreach (str_split(substr($raw, 0, 8)) as $k => $ch) {
-        $pos = strpos($abc, $ch);
-        if ($pos === false) {
-            return false;
-        }
-        $sum += ($k + 1) * $pos;
-    }
-    return $raw[8] === $abc[$sum % strlen($abc)];
+    return (bool) preg_match('/^[' . HARMONY_VOUCHER_ABC . ']{5}$/', $code) || str_starts_with($code, 'HM-');
 }
 
 function harmony_voucher_by_code(string $code): ?WP_Post
@@ -324,7 +308,9 @@ add_action('admin_post_harmony_voucher_action', function () {
     if ($do === 'verify') {
         $code = harmony_voucher_normalize_code((string) ($_POST['code'] ?? ''));
         $p = $code ? harmony_voucher_by_code($code) : null;
-        wp_safe_redirect($p ? add_query_arg('v', $p->ID, $back) : add_query_arg(['msg' => $code && !harmony_voucher_code_valid($code) ? 'preklep' : 'nenalezen'], $back));
+        $raw = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($_POST['code'] ?? '')));
+        $bad = $raw && (strlen($raw) !== 5 || !harmony_voucher_code_valid($raw)) && !str_starts_with($raw, 'HM');
+        wp_safe_redirect($p ? add_query_arg('v', $p->ID, $back) : add_query_arg(['msg' => $bad ? 'preklep' : 'nenalezen'], $back));
         exit;
     }
 
@@ -389,7 +375,7 @@ function harmony_render_vouchers_page(): void
 {
     $s = harmony_voucher_settings();
     $msgs = [
-        'nastaveni' => 'Nastavení uloženo.', 'nenalezen' => 'Poukaz s tímto kódem neexistuje.', 'preklep' => 'Kód má špatný kontrolní znak – nejspíš překlep.',
+        'nastaveni' => 'Nastavení uloženo.', 'nenalezen' => 'Poukaz s tímto kódem neexistuje.', 'preklep' => 'Kód obsahuje znak, který se v kódech nepoužívá (0, O, 1, I) – zkontrolujte ho.',
         'request' => 'Výzva k platbě odeslána.', 'paid' => 'Označeno jako zaplacené, kód vydán.', 'send' => 'Poukaz odeslán e-mailem.',
         'redeem' => 'Poukaz uplatněn.', 'cancel' => 'Objednávka zrušena.', 'nelze' => 'Uplatnit jde jen zaplacený a dosud neuplatněný poukaz.',
     ];
@@ -406,7 +392,7 @@ function harmony_render_vouchers_page(): void
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="background:#fff;border:1px solid #dcdcde;padding:16px 18px">
                 <?php echo $nonce; ?><input type="hidden" name="action" value="harmony_voucher_action"><input type="hidden" name="do" value="verify">
                 <h2 style="margin-top:0">Ověřit poukaz</h2>
-                <input name="code" placeholder="HM-XXXX-XXXXX" style="font-size:18px;width:220px;text-transform:uppercase;font-family:monospace" autofocus>
+                <input name="code" placeholder="8TW8P" maxlength="13" style="font-size:22px;width:150px;letter-spacing:.12em;text-transform:uppercase;font-family:monospace" autofocus>
                 <button class="button button-primary button-large">Ověřit</button>
                 <p class="description">Opište kód z poukazu nebo ho načtěte čtečkou QR.</p>
             </form>

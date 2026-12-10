@@ -22,7 +22,7 @@
 .vc-qr{width:116px;height:116px;background:#fff;padding:6px;box-sizing:content-box;display:grid;place-items:center;border-radius:4px}
 .vc-qr span{font-size:11px;color:#6b7a74;line-height:1.3}
 .vc-qr img,.vc-qr canvas{display:block}
-.vc-code{margin:8px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.04em}
+.vc-code{margin:8px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.18em}
 .vc-valid,.vc-addr{margin:2px 0 0;font-size:10px;color:var(--mut);line-height:1.35}
 .vc-addr{margin-top:8px}
 

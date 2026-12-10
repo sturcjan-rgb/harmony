@@ -36,7 +36,7 @@ $card = function (array $v, bool $print = false): void {
         </div>
         <div class="vc-r">
             <div class="vc-qr" id="vc-qr" data-code="<?php echo esc_attr($code); ?>"><?php echo $code ? '' : '<span>QR kód<br>po zaplacení</span>'; ?></div>
-            <p class="vc-code"><?php echo $code ? esc_html($code) : 'HM-••••-•••••'; ?></p>
+            <p class="vc-code"><?php echo $code ? esc_html($code) : '•••••'; ?></p>
             <p class="vc-valid"><?php echo !empty($v['valid_until']) ? 'Platí do ' . esc_html(wp_date('j. n. Y', strtotime($v['valid_until']))) : 'Platnost 12 měsíců od vydání'; ?></p>
             <p class="vc-addr">Gregorova 2599, Písek<br>773 994 994 · harmonypisek.cz</p>
         </div>
