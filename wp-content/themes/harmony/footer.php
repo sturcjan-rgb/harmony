@@ -3,16 +3,16 @@
 <footer class="site-footer">
     <div class="wrap fcols">
         <div><h4>Cvičení</h4><ul>
-            <li><a href="<?php echo esc_url(harmony_link('#cviceni')); ?>">Posilovna</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('#lekce')); ?>">Skupinové lekce</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('#treneri')); ?>">Osobní trénink</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('brazilske-jiu-jitsu')); ?>">Brazilské jiu-jitsu</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('posilovna')); ?>">Posilovna</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('cviceni') . '#lekce'); ?>">Skupinové lekce</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('treneri')); ?>">Osobní trénink</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('jiu-jitsu')); ?>">Brazilské jiu-jitsu</a></li>
         </ul></div>
         <div><h4>Wellness a děti</h4><ul>
-            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Sauna a bazének</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Masáže</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('#wellness')); ?>">Solárium</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('cviceni-pro-deti')); ?>">Kroužky pro děti</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('wellness')); ?>">Sauna a bazének</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('wellness') . '#masaze'); ?>">Masáže</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('wellness')); ?>">Solárium</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('deti')); ?>">Programy pro děti</a></li>
         </ul></div>
         <div><h4>Klub</h4><ul>
             <li><a href="<?php echo esc_url(harmony_link('novinky')); ?>">Novinky</a></li>
@@ -22,7 +22,7 @@
         </ul></div>
         <div><h4>Rezervace</h4><ul>
             <li><a href="<?php echo esc_url(harmony_link('#rozvrh')); ?>">Rozvrh</a></li>
-            <li><a href="<?php echo esc_url(harmony_link('online-profil-rezervace')); ?>">Jak rezervovat</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('online-rezervace')); ?>">Jak rezervovat</a></li>
             <li><a href="<?php echo esc_url(harmony_site('account')); ?>">Můj účet</a></li>
             <li><a href="<?php echo esc_url(harmony_link('#cenik')); ?>">Ceník</a></li>
         </ul></div>
@@ -30,7 +30,7 @@
             <li><a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><?php echo esc_html(harmony_site('phone')); ?></a></li>
             <li><a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><?php echo esc_html(harmony_site('email')); ?></a></li>
             <li><?php echo esc_html(harmony_site('street')); ?>, Písek</li>
-            <li><a href="<?php echo esc_url(harmony_link('#kontakt')); ?>">Otevírací doba</a></li>
+            <li><a href="<?php echo esc_url(harmony_link('kontakty')); ?>">Kontakt a otevírací doba</a></li>
         </ul></div>
     </div>
     <div class="wrap fbot">

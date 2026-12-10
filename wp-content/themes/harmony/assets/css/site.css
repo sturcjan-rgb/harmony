@@ -274,3 +274,64 @@ a.wk-ls:hover{transform:translateY(-2px)}
 .list .wk-lh{display:block!important;grid-template-columns:none;font-family:"Outfit",sans-serif;font-weight:700;font-size:18px;color:#fff;padding:22px 0 6px;border-bottom:0}
 .list .wk-lh.wk-today{color:var(--lime)}
 @media (max-width:1100px){.wk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* --------------------------------------------------------------------------
+ * Podstránky: Cvičení, Posilovna, Wellness, Děti, Jiu-jitsu, Kontakt
+ * -------------------------------------------------------------------------- */
+.sec-h{font-family:"Outfit",sans-serif;font-weight:700;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;margin-bottom:18px}
+.sec-p{color:var(--muted);max-width:640px;margin:-6px 0 24px}
+.sub-sec{padding:0 0 90px}
+.steps-sec{padding:80px 0 0}
+ol.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+ol.steps li{background:#fff;padding:24px 22px;counter-increment:s;display:flex;flex-direction:column;gap:6px}
+ol.steps li::before{content:counter(s);font-family:"Outfit",sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--forest-3)}
+ol.steps b{font-family:"Outfit",sans-serif;font-size:20px}
+ol.steps span{color:var(--muted);font-size:15px}
+.side-status{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:16px}
+.side-status .dot{width:9px;height:9px;border-radius:50%;background:#C9533F}
+.side-status.is-open .dot{background:#2FA86B}
+table.hweek{width:100%;border-collapse:collapse;font-size:15px}
+.hweek th,.hweek td{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.hweek td{text-align:right;font-variant-numeric:tabular-nums}
+.hweek th small{color:var(--muted);font-size:12px}
+.hweek tr.now th,.hweek tr.now td{font-weight:700}
+.hweek tr.special td{color:#B4541A}
+.sub-prices{max-width:720px}
+.sub-prices .tnote{margin-top:14px}
+.sub-prices .tnote a,.lbody-text a{color:var(--forest-3)}
+.pr.ph{border-top:0;font-size:13px;color:var(--muted);padding-bottom:4px}
+.pr small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.hub{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:64px 0 0}
+.hub-card{display:flex;flex-direction:column;gap:10px;background:#fff;padding:28px 24px;text-decoration:none;color:inherit;transition:transform .25s var(--ease)}
+.hub-card:hover{transform:translateY(-4px)}
+.hub-card h2{font-family:"Outfit",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.hub-card p{color:var(--muted);font-size:15px;flex:1}
+.hub-card .go{font-weight:700;color:var(--forest-3)}
+.hub-card .go::after{content:" →"}
+.programs,.bjj-times{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:64px 0 0}
+.prog{background:#fff;padding:30px 28px;display:flex;flex-direction:column;gap:12px}
+.prog .age{align-self:flex-start;background:var(--lime);color:var(--forest);font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px}
+.prog h2{font-family:"Outfit",sans-serif;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.prog p{color:var(--muted)}
+.prog .when{list-style:none;border-top:1px solid var(--line)}
+.prog .when li{display:grid;grid-template-columns:110px 1fr;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.prog .when small{grid-column:2;color:var(--muted);font-size:13px}
+.prog .price{color:var(--ink);font-weight:600;font-size:15px}
+.prog .btn{align-self:flex-start;margin-top:auto}
+.kontakt{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;padding:72px 0 56px;align-items:start}
+.kontakt .big{display:block;font-family:"Outfit",sans-serif;font-weight:700;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.kontakt .mail{display:block;font-size:22px;color:var(--forest-3);margin:6px 0 20px}
+.kontakt address{font-style:normal;font-size:18px;margin-bottom:14px}
+.map{aspect-ratio:4/3;background:var(--mineral);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}
+.map iframe{width:100%;height:100%;border:0}
+.map.loaded{display:block}
+.map-load{font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--forest);background:none;cursor:pointer;border-radius:999px}
+.map small{color:var(--muted)}
+.hours-2{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding-bottom:40px}
+.kontakt-fine{padding:24px 0 100px;color:var(--muted);font-size:14px}
+.well-week .wtimes{margin-top:30px}
+.well-week .sauna-cta{margin-top:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.well-week .sauna-cta small a{color:inherit}
+@media(max-width:1000px){ol.steps,.hub{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.programs,.bjj-times,.kontakt,.hours-2{grid-template-columns:1fr}.well-week .wtimes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){ol.steps,.hub{grid-template-columns:1fr}}

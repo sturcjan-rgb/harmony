@@ -263,3 +263,18 @@
     }).join('') : '<li class="empty" style="display:block">' + (list.length ? 'Žádná lekce z výběru. Zkuste jiný den nebo zrušte filtr.' : 'Tento den nejsou žádné lekce.') + '</li>';
   }
 })();
+
+/* Mapa na stránce Kontakt: iframe až po kliknutí (bez cookies Googlu předem). */
+document.querySelectorAll('.map[data-src]').forEach(function (m) {
+    var b = m.querySelector('.map-load');
+    if (!b) return;
+    b.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = m.dataset.src;
+        f.title = 'Mapa – Harmony Sport & Relax Club';
+        f.loading = 'lazy';
+        m.innerHTML = '';
+        m.classList.add('loaded');
+        m.appendChild(f);
+    });
+});

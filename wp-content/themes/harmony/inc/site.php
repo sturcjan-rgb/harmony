@@ -38,8 +38,14 @@ function harmony_link(string $path): string
             return get_permalink($posts_page);
         }
     }
-    $page = get_page_by_path(trim($path, '/'));
-    return $page ? get_permalink($page) : home_url('/' . trim($path, '/') . '/');
+    $slug = trim($path, '/');
+    $page = get_page_by_path($slug);
+    if (!$page && !str_contains($slug, '/')) {
+        // podstránka (např. posilovna pod jinou stránkou) – najdi podle slugu
+        $found = get_posts(['post_type' => 'page', 'name' => $slug, 'post_status' => 'publish', 'numberposts' => 1]);
+        $page = $found[0] ?? null;
+    }
+    return $page ? get_permalink($page) : home_url('/' . $slug . '/');
 }
 
 function harmony_harmony_core_active(): bool
@@ -206,3 +212,117 @@ function harmony_nice_title(string $t): string
     $lower = mb_strtolower($t);
     return mb_strtoupper(mb_substr($lower, 0, 1)) . mb_substr($lower, 1);
 }
+
+/* ==========================================================================
+ * Díly pro podstránky
+ * ========================================================================== */
+
+/** Tabulka otevírací doby na aktuální týden (Po–Ne), dnešek a odchylky zvýrazněné. */
+function harmony_hours_week_table(string $place = 'klub'): void
+{
+    if (!harmony_harmony_core_active()) {
+        return;
+    }
+    $today = harmony_today();
+    $mon = new DateTimeImmutable(harmony_week_monday(), wp_timezone());
+    echo '<table class="hweek">';
+    for ($i = 0; $i < 7; $i++) {
+        $d = $mon->modify("+{$i} days")->format('Y-m-d');
+        $h = harmony_hours_for($d, $place);
+        printf(
+            '<tr class="%s%s"><th>%s%s</th><td>%s</td></tr>',
+            $d === $today ? 'now' : '',
+            $h['source'] !== 'week' ? ' special' : '',
+            esc_html(harmony_day_names()[$i + 1]),
+            $h['label'] ? ' <small>' . esc_html($h['label']) . '</small>' : '',
+            esc_html(harmony_hours_text($h))
+        );
+    }
+    echo '</table>';
+}
+
+/** Mřížka lidí (trenéři, masérky). */
+function harmony_people_grid(array $posts, string $badge = ''): void
+{
+    if (!$posts) {
+        return;
+    }
+    echo '<div class="people">';
+    foreach ($posts as $t) {
+        $img = get_the_post_thumbnail_url($t, 'harmony-portrait');
+        printf(
+            '<a class="person%s" href="%s"><span class="pp"%s>%s</span><span class="pb"><span class="pn">%s</span>%s</span></a>',
+            $img ? '' : ' no-img',
+            esc_url(get_permalink($t)),
+            $img ? ' style="background-image:url(\'' . esc_url($img) . '\')"' : '',
+            ($badge ? '<span class="badge">' . esc_html($badge) . '</span>' : '') . ($img ? '' : '<span class="ini">' . esc_html(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', get_the_title($t)), 0, 2)))) . '</span>'),
+            esc_html(get_the_title($t)),
+            ($f = get_post_meta($t->ID, '_harmony_focus', true)) ? '<span class="pf">' . esc_html($f) . '</span>' : ''
+        );
+    }
+    echo '</div>';
+}
+
+/** Řádky ceníku podle názvu položek: [['Vstup', 'once', 'Posilovna'], …] → tabulka dospělí / student. */
+function harmony_price_table(array $rows): void
+{
+    if (!function_exists('harmony_get_prices')) {
+        return;
+    }
+    $p = harmony_get_prices();
+    echo '<div class="ptab"><div class="pr ph"><span></span><span>Dospělí</span><span>Student / senior</span></div>';
+    foreach ($rows as [$label, $group, $match]) {
+        foreach ($p[$group] ?? [] as $r) {
+            if (str_starts_with(mb_strtolower($r['label']), mb_strtolower($match))) {
+                printf(
+                    '<div class="pr"><span>%s</span><b>%s%s</b><b>%s%s</b></div>',
+                    esc_html($label ?: $r['label']),
+                    esc_html(harmony_price($r['adult'])),
+                    $group === 'mem' ? '<small>měsíčně</small>' : (!empty($r['adult_note']) ? '<small>' . esc_html($r['adult_note']) . '</small>' : ''),
+                    esc_html(harmony_price($r['student'])),
+                    $group === 'mem' ? '<small>měsíčně</small>' : (!empty($r['student_note']) ? '<small>' . esc_html($r['student_note']) . '</small>' : '')
+                );
+                break;
+            }
+        }
+    }
+    echo '</div>';
+}
+
+/** Čísla pro „fakta“ pod nadpisem: [['199 Kč', 'vstup na 2 hodiny'], …] */
+function harmony_facts(array $facts): void
+{
+    echo '<div class="facts">';
+    foreach ($facts as [$b, $t]) {
+        printf('<div><b>%s</b>%s</div>', esc_html($b), esc_html($t));
+    }
+    echo '</div>';
+}
+
+/** Hlavička podstránky ve stylu detailu lekce. */
+function harmony_sub_hero(string $title, string $lead, array $facts = [], string $crumb = ''): void
+{
+    echo '<section class="lhero"><div class="wrap">';
+    printf('<p class="crumb"><a href="%s">Úvod</a> / %s</p>', esc_url(home_url('/')), $crumb ?: esc_html($title));
+    printf('<h1>%s</h1>', esc_html($title));
+    if ($lead) {
+        printf('<p class="lead">%s</p>', esc_html($lead));
+    }
+    if ($facts) {
+        harmony_facts($facts);
+    }
+    echo '</div></section>';
+}
+
+/**
+ * Zbytky po WPBakery / starém tématu: [vc_row]…[/vc_row] apod. Značky odstraníme, obsah uvnitř zůstane.
+ * Obrázky z [vc_single_image image="123"] převedeme na <img>.
+ */
+add_filter('the_content', function (string $c): string {
+    if (!str_contains($c, '[vc_') && !str_contains($c, '[/vc_')) {
+        return $c;
+    }
+    $c = preg_replace_callback('~\[vc_single_image[^\]]*image="(\d+)"[^\]]*\]~', fn($m) => wp_get_attachment_image((int) $m[1], 'large'), $c);
+    $c = preg_replace('~\[/?(vc_|gym_|rs_|layerslider|ultimate_|ult_|bsf-)[^\]]*\]~', '', $c);
+    return $c;
+}, 9);

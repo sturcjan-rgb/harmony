@@ -36,25 +36,24 @@ function harmony_default_nav(): array
 {
     return [
         ['Rozvrh', harmony_link('#rozvrh')],
-        ['Cvičení', harmony_link('#cviceni'), [
-            ['Posilovna', harmony_link('#cviceni'), 'stroje, kardio zóna, open gym'],
-            ['Skupinové lekce', harmony_link('#lekce'), 'kardio, síla, klid a mobilita'],
-            ['Osobní trénink', harmony_link('#treneri'), 'první konzultace zdarma'],
+        ['Cvičení', harmony_link('cviceni'), [
+            ['Posilovna a open gym', harmony_link('posilovna'), 'stroje Human, kardio, funkční zóna'],
+            ['Skupinové lekce', harmony_link('cviceni') . '#lekce', 'kardio, síla, klid a mobilita'],
+            ['Osobní trénink', harmony_link('treneri'), 'první konzultace zdarma'],
+            ['Brazilské jiu-jitsu', harmony_link('jiu-jitsu'), 'dospělí i děti'],
         ]],
-        ['Wellness', harmony_link('#wellness'), [
-            ['Sauna a bazének', harmony_link('#wellness')],
-            ['Masáže', harmony_link('#wellness')],
-            ['Solárium', harmony_link('#wellness')],
+        ['Wellness', harmony_link('wellness'), [
+            ['Sauna a bazének', harmony_link('wellness')],
+            ['Masáže', harmony_link('wellness') . '#masaze'],
+            ['Solárium', harmony_link('wellness')],
         ]],
-        ['Děti', harmony_link('cviceni-pro-deti'), [
-            ['Dětský kroužek', harmony_link('cviceni-pro-deti')],
+        ['Děti', harmony_link('deti'), [
+            ['Kids Academy 7–13 let', harmony_link('cviceni-pro-deti')],
+            ['Jiu-jitsu pro děti', harmony_link('jiu-jitsu') . '#deti'],
             ['Příměstský tábor', harmony_link('cviceni-pro-deti')],
-            ['Jiu-jitsu pro děti', harmony_link('brazilske-jiu-jitsu-pro-deti')],
+            ['Mama & Mimi Flow', harmony_link('cviceni-pro-maminky')],
         ]],
-        ['Jiu-jitsu', harmony_link('brazilske-jiu-jitsu'), [
-            ['Pro dospělé', harmony_link('brazilske-jiu-jitsu')],
-            ['Pro děti', harmony_link('brazilske-jiu-jitsu-pro-deti')],
-        ]],
+        ['Jiu-jitsu', harmony_link('jiu-jitsu')],
         ['Ceník', harmony_link('#cenik')],
         ['O klubu', harmony_link('o-nas'), [
             ['Novinky', harmony_link('novinky')],
@@ -62,7 +61,7 @@ function harmony_default_nav(): array
             ['Galerie', harmony_link('galerie')],
             ['Partneři', harmony_link('partneri')],
         ]],
-        ['Kontakt', harmony_link('#kontakt')],
+        ['Kontakt', harmony_link('kontakty')],
     ];
 }
 
