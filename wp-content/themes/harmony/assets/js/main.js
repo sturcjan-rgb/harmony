@@ -25,7 +25,13 @@
   setHdr();
   addEventListener('resize', setHdr);
   if (hdr && isHome) {
-    var onScroll = function () { hdr.classList.toggle('solid', scrollY > innerHeight * 0.75); };
+    var onScroll = function () {
+      // nad úvodem tmavé matné pozadí hned po prvním posunu (nic pod hlavičkou neprosvítá), za úvodem světlé
+      var hero = document.querySelector('main > section');
+      var heroEnd = hero ? hero.offsetTop + hero.offsetHeight - hdr.offsetHeight : innerHeight * 0.75;
+      hdr.classList.toggle('dark', scrollY > 8 && scrollY <= heroEnd);
+      hdr.classList.toggle('solid', scrollY > heroEnd);
+    };
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }

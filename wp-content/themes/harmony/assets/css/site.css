@@ -415,3 +415,6 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .sec-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .sec-row .more{color:var(--forest-3);font-weight:700}
 .gal.gal-8 .gal-i:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+
+/* Hlavička nad tmavým úvodem po posunu: matné tmavé pozadí, obsah pod ní neprosvítá */
+#hdr.dark{background:rgba(11,51,40,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
