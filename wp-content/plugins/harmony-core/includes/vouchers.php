@@ -2,10 +2,10 @@
 /**
  * Dárkové poukazy (prototyp).
  *
- * Tok: objednávka z webu (bez kódu) → recepce pošle výzvu k platbě (QR Platba) nebo zákazník zaplatí na recepci
- * → „Zaplaceno“ vygeneruje jedinečný kód a platnost → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
+ * Tok: objednávka z webu (vznikne kód = variabilní symbol) → zákazník hned zaplatí QR Platbou (nebo na recepci)
+ * → recepce po připsání platby klikne „Platba přišla“ → poukaz začne platit → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
  *
- * Ochrana: kód vzniká až po zaplacení (z objednávky se nedá poukaz „vyrobit“), je náhodný (5 znaků z 32 = ~33 milionů možností),
+ * Ochrana: kód (8 číslic, zároveň variabilní symbol) je náhodný (~90 milionů možností), poukaz platí až po potvrzení platby,
  * ověřuje se jen v administraci, eviduje se v databázi se stavem a platností; uplatnit jde jen jednou. QR na poukazu obsahuje jen kód.
  */
 
@@ -79,23 +79,25 @@ function harmony_voucher_money(int $v): string
     return number_format($v, 0, ',', ' ') . ' Kč';
 }
 
-const HARMONY_VOUCHER_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 znaků, bez záměnných 0/O a 1/I
-
-/** Náhodný 5znakový kód, např. 8TW8P (32^5 ≈ 33 milionů kombinací). */
+/**
+ * Kód poukazu = variabilní symbol platby: 8 číslic, nezačíná nulou (např. 48207395) → 90 milionů kombinací.
+ * Vzniká hned při objednávce (je ve QR Platbě), ale poukaz platí až po označení „Zaplaceno“.
+ */
 function harmony_voucher_new_code(): string
 {
     do {
-        $code = '';
-        for ($i = 0; $i < 5; $i++) {
-            $code .= HARMONY_VOUCHER_ABC[random_int(0, strlen(HARMONY_VOUCHER_ABC) - 1)];
-        }
+        $code = (string) random_int(10000000, 99999999);
     } while (harmony_voucher_by_code($code));
     return $code;
 }
 
-/** Úprava zadaného kódu: velká písmena, bez mezer a pomlček. Starší testovací kódy HM-XXXX-XXXXX zůstávají platné. */
+/** Úprava zadaného kódu: jen číslice (mezery, pomlčky pryč). Starší testovací kódy s písmeny zůstávají dohledatelné. */
 function harmony_voucher_normalize_code(string $c): string
 {
+    $digits = preg_replace('/\D/', '', $c);
+    if (strlen($digits) === 8) {
+        return $digits;
+    }
     $c = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $c));
     if (strlen($c) === 11 && str_starts_with($c, 'HM')) {
         return 'HM-' . substr($c, 2, 4) . '-' . substr($c, 6);
@@ -103,10 +105,15 @@ function harmony_voucher_normalize_code(string $c): string
     return strlen($c) === 5 ? $c : '';
 }
 
-/** Tvar kódu: 5 znaků ze sady (0, O, 1, I se nepoužívají). */
 function harmony_voucher_code_valid(string $code): bool
 {
-    return (bool) preg_match('/^[' . HARMONY_VOUCHER_ABC . ']{5}$/', $code) || str_starts_with($code, 'HM-');
+    return (bool) preg_match('/^[1-9]\d{7}$/', $code);
+}
+
+/** Kód pro čtení: 4820 7395 */
+function harmony_voucher_code_display(string $code): string
+{
+    return preg_match('/^\d{8}$/', $code) ? substr($code, 0, 4) . ' ' . substr($code, 4) : $code;
 }
 
 function harmony_voucher_by_code(string $code): ?WP_Post
@@ -164,12 +171,26 @@ function harmony_voucher_mail(int $id, string $to, string $subject, string $body
 /** Řetězec QR Platby (SPD) pro bankovní aplikace. */
 function harmony_voucher_spd(array $v): string
 {
-    $s = harmony_voucher_settings();
-    $iban = strtoupper(preg_replace('/\s+/', '', $s['iban']));
-    if (!$iban) {
+    $iban = harmony_voucher_iban();
+    if (!$iban || !$v['code']) {
         return '';
     }
-    return sprintf('SPD*1.0*ACC:%s*AM:%s*CC:CZK*X-VS:%d*MSG:%s', $iban, number_format($v['value'], 2, '.', ''), $v['number'], 'DARKOVY POUKAZ HARMONY ' . $v['number']);
+    return sprintf('SPD*1.0*ACC:%s*AM:%s*CC:CZK*X-VS:%s*MSG:%s', $iban, number_format($v['value'], 2, '.', ''), $v['code'], 'DARKOVY POUKAZ HARMONY');
+}
+
+/** IBAN z nastavení. Na stagingu bez vyplněného účtu ukázkový IBAN z dokumentace QR Platby (jen pro test). */
+function harmony_voucher_iban(): string
+{
+    $iban = strtoupper(preg_replace('/\s+/', '', harmony_voucher_settings()['iban']));
+    if (!$iban && function_exists('harmony_is_staging') && harmony_is_staging()) {
+        return 'CZ6508000000192000145399';
+    }
+    return $iban;
+}
+
+function harmony_voucher_iban_is_demo(): bool
+{
+    return !harmony_voucher_settings()['iban'] && function_exists('harmony_is_staging') && harmony_is_staging();
 }
 
 function harmony_voucher_pay_url(array $v): string
@@ -234,7 +255,7 @@ function harmony_voucher_handle_order(): void
     $name = mb_substr(sanitize_text_field(wp_unslash($_POST['buyer_name'] ?? '')), 0, 80);
     $email = sanitize_email(wp_unslash($_POST['buyer_email'] ?? ''));
     $phone = mb_substr(preg_replace('/[^\d+ ]/', '', (string) ($_POST['buyer_phone'] ?? '')), 0, 20);
-    $payment = ($_POST['payment'] ?? '') === 'transfer' ? 'transfer' : 'reception';
+    $payment = 'transfer';
     if (!$name || !is_email($email)) {
         $fail('Vyplňte jméno a platný e-mail.');
     }
@@ -250,7 +271,8 @@ function harmony_voucher_handle_order(): void
         'buyer_name' => $name,
         'buyer_email' => $email,
         'buyer_phone' => $phone,
-        'status' => 'new',
+        'status' => 'awaiting',
+        'code' => harmony_voucher_new_code(),
         'token' => wp_generate_password(20, false),
     ];
     foreach ($meta as $k => $v) {
@@ -261,18 +283,16 @@ function harmony_voucher_handle_order(): void
 
     $v = harmony_voucher($id);
     $s = harmony_voucher_settings();
-    $pay = $payment === 'transfer' ? 'Chce poslat výzvu k platbě (převod / QR).' : 'Zaplatí a vyzvedne na recepci.';
-    harmony_voucher_mail($id, $s['notify'], "Nová objednávka poukazu č. {$number} – " . harmony_voucher_money($value),
-        "Nová objednávka dárkového poukazu z webu.\n\nČíslo: {$number}\nPoukaz: {$label}\nHodnota: " . harmony_voucher_money($value)
-        . "\nDesign: " . HARMONY_VOUCHER_DESIGNS[$design] . "\nPro: {$to}\nOd: {$from}\nVěnování: {$message}\n\nObjednal(a): {$name}, {$email}, {$phone}\n{$pay}\n\nVyřídit: " . admin_url('admin.php?page=harmony-vouchers&v=' . $id));
-    harmony_voucher_mail($id, $email, "Objednávka dárkového poukazu č. {$number} – Harmony",
-        "Dobrý den,\n\nděkujeme za objednávku dárkového poukazu do Harmony Sport & Relax Clubu.\n\nČíslo objednávky: {$number}\nPoukaz: {$label}\nCena: " . harmony_voucher_money($value) . "\n\n"
-        . ($payment === 'transfer'
-            ? "Výzvu k platbě (číslo účtu a QR kód) vám pošleme e-mailem. Poukaz vám po zaplacení pošleme jako PDF k vytištění, nebo si ho můžete vyzvednout na recepci."
-            : "Poukaz si můžete vyzvednout a zaplatit na recepci klubu (Gregorova 2599, Písek), obvykle do druhého dne. Stačí nahlásit číslo objednávky.")
-        . "\n\nTěšíme se na vás,\nHarmony Sport & Relax Club\n773 994 994");
+    $vs = $v['code'];
+    $acc = $s['account'] ?: harmony_voucher_iban();
+    harmony_voucher_mail($id, $s['notify'], "Nová objednávka poukazu – VS {$vs} – " . harmony_voucher_money($value),
+        "Nová objednávka dárkového poukazu z webu. Zákazník platí QR Platbou / převodem.\n\nKód poukazu = variabilní symbol: {$vs}\nPoukaz: {$label}\nHodnota: " . harmony_voucher_money($value)
+        . "\nDesign: " . HARMONY_VOUCHER_DESIGNS[$design] . "\nPro: {$to}\nOd: {$from}\nVěnování: {$message}\n\nObjednal(a): {$name}, {$email}, {$phone}\n\nAž platba s VS {$vs} dorazí, označte ji jako zaplacenou: " . admin_url('admin.php?page=harmony-vouchers&v=' . $id));
+    harmony_voucher_mail($id, $email, "Dárkový poukaz do Harmony – platební údaje (VS {$vs})",
+        "Dobrý den,\n\nděkujeme za objednávku dárkového poukazu do Harmony Sport & Relax Clubu.\n\nPoukaz: {$label}\nČástka: " . harmony_voucher_money($value) . "\nÚčet: {$acc}\nVariabilní symbol: {$vs}\n\nQR kód pro platbu: " . harmony_voucher_pay_url($v)
+        . "\n\nPo připsání platby vám poukaz pošleme e-mailem jako PDF k vytištění. Zaplatit můžete i na recepci klubu (Gregorova 2599, Písek) – stačí nahlásit variabilní symbol.\n\nTěšíme se na vás,\nHarmony Sport & Relax Club\n773 994 994");
 
-    wp_safe_redirect(add_query_arg('objednano', $number, harmony_voucher_page_url()) . '#objednat');
+    wp_safe_redirect(harmony_voucher_pay_url($v));
     exit;
 }
 add_action('admin_post_nopriv_harmony_voucher_order', 'harmony_voucher_handle_order');
@@ -324,11 +344,15 @@ add_action('admin_post_harmony_voucher_action', function () {
     switch ($do) {
         case 'request':
             update_post_meta($id, '_status', 'awaiting');
-            $acc = $s['account'] ?: $s['iban'];
-            harmony_voucher_mail($id, $v['buyer_email'], "Výzva k platbě – dárkový poukaz č. {$v['number']}",
-                "Dobrý den,\n\nposíláme platební údaje k dárkovému poukazu.\n\nČástka: " . harmony_voucher_money($v['value']) . "\nÚčet: {$acc}\nVariabilní symbol: {$v['number']}\n\nQR kód pro platbu v bankovní aplikaci: " . harmony_voucher_pay_url($v)
+            if (!$v['code']) {
+                update_post_meta($id, '_code', harmony_voucher_new_code());
+                $v = harmony_voucher($id);
+            }
+            $acc = $s['account'] ?: harmony_voucher_iban();
+            harmony_voucher_mail($id, $v['buyer_email'], "Připomínka platby – dárkový poukaz (VS {$v['code']})",
+                "Dobrý den,\n\nposíláme znovu platební údaje k dárkovému poukazu.\n\nČástka: " . harmony_voucher_money($v['value']) . "\nÚčet: {$acc}\nVariabilní symbol: {$v['code']}\n\nQR kód pro platbu v bankovní aplikaci: " . harmony_voucher_pay_url($v)
                 . "\n\nPo připsání platby vám pošleme poukaz k vytištění.\n\nHarmony Sport & Relax Club");
-            harmony_voucher_log($id, 'Odeslána výzva k platbě');
+            harmony_voucher_log($id, 'Znovu odeslány platební údaje');
             break;
         case 'paid':
             if (!$v['code']) {
@@ -336,7 +360,7 @@ add_action('admin_post_harmony_voucher_action', function () {
             }
             update_post_meta($id, '_status', 'paid');
             update_post_meta($id, '_valid_until', wp_date('Y-m-d', strtotime('+' . (int) $s['valid_months'] . ' months')));
-            harmony_voucher_log($id, 'Zaplaceno, vydán kód ' . get_post_meta($id, '_code', true));
+            harmony_voucher_log($id, 'Zaplaceno – poukaz ' . get_post_meta($id, '_code', true) . ' platí');
             break;
         case 'send':
             $v = harmony_voucher($id);
@@ -375,8 +399,8 @@ function harmony_render_vouchers_page(): void
 {
     $s = harmony_voucher_settings();
     $msgs = [
-        'nastaveni' => 'Nastavení uloženo.', 'nenalezen' => 'Poukaz s tímto kódem neexistuje.', 'preklep' => 'Kód obsahuje znak, který se v kódech nepoužívá (0, O, 1, I) – zkontrolujte ho.',
-        'request' => 'Výzva k platbě odeslána.', 'paid' => 'Označeno jako zaplacené, kód vydán.', 'send' => 'Poukaz odeslán e-mailem.',
+        'nastaveni' => 'Nastavení uloženo.', 'nenalezen' => 'Poukaz s tímto kódem neexistuje.', 'preklep' => 'Kód poukazu má 8 číslic – zkontrolujte ho.',
+        'request' => 'Platební údaje odeslány znovu.', 'paid' => 'Zaplaceno – poukaz platí.', 'send' => 'Poukaz odeslán e-mailem.',
         'redeem' => 'Poukaz uplatněn.', 'cancel' => 'Objednávka zrušena.', 'nelze' => 'Uplatnit jde jen zaplacený a dosud neuplatněný poukaz.',
     ];
     $msg = sanitize_key($_GET['msg'] ?? '');
@@ -392,9 +416,9 @@ function harmony_render_vouchers_page(): void
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="background:#fff;border:1px solid #dcdcde;padding:16px 18px">
                 <?php echo $nonce; ?><input type="hidden" name="action" value="harmony_voucher_action"><input type="hidden" name="do" value="verify">
                 <h2 style="margin-top:0">Ověřit poukaz</h2>
-                <input name="code" placeholder="8TW8P" maxlength="13" style="font-size:22px;width:150px;letter-spacing:.12em;text-transform:uppercase;font-family:monospace" autofocus>
+                <input name="code" placeholder="4820 7395" maxlength="12" inputmode="numeric" style="font-size:22px;width:170px;letter-spacing:.08em;text-transform:uppercase;font-family:monospace" autofocus>
                 <button class="button button-primary button-large">Ověřit</button>
-                <p class="description">Opište kód z poukazu nebo ho načtěte čtečkou QR.</p>
+                <p class="description">8 číslic z poukazu (= variabilní symbol platby), nebo načtěte QR.</p>
             </form>
             <details style="background:#fff;border:1px solid #dcdcde;padding:12px 18px;max-width:520px">
                 <summary style="cursor:pointer;font-weight:600">Nastavení</summary>
@@ -417,15 +441,15 @@ function harmony_render_vouchers_page(): void
                 <h2 style="margin-top:0">Objednávka <?php echo (int) $v['number']; ?> – <?php echo esc_html(HARMONY_VOUCHER_STATUSES[$v['status']] ?? $v['status']); ?><?php echo $expired && $v['status'] === 'paid' ? ' – PROŠLÁ PLATNOST' : ''; ?></h2>
                 <table class="form-table" style="margin:0"><tbody>
                     <tr><th>Poukaz</th><td><strong><?php echo esc_html($v['label']); ?></strong> · <?php echo esc_html(harmony_voucher_money($v['value'])); ?> · design <?php echo esc_html(HARMONY_VOUCHER_DESIGNS[$v['design']] ?? ''); ?></td></tr>
-                    <tr><th>Kód</th><td><?php echo $v['code'] ? '<code style="font-size:16px">' . esc_html($v['code']) . '</code> platí do ' . esc_html(wp_date('j. n. Y', strtotime($v['valid_until']))) : '<em>vznikne po zaplacení</em>'; ?></td></tr>
+                    <tr><th>Kód</th><td><?php echo $v['code'] ? '<code style="font-size:18px;letter-spacing:.08em">' . esc_html(harmony_voucher_code_display($v['code'])) . '</code> = variabilní symbol' . ($v['valid_until'] ? ' · platí do ' . esc_html(wp_date('j. n. Y', strtotime($v['valid_until']))) : ' · <strong>neplatí, dokud nepřijde platba</strong>') : '–'; ?></td></tr>
                     <tr><th>Na poukazu</th><td>Pro: <?php echo esc_html($v['to'] ?: '–'); ?> · Od: <?php echo esc_html($v['from'] ?: '–'); ?><br><?php echo nl2br(esc_html($v['message'])); ?></td></tr>
-                    <tr><th>Objednal(a)</th><td><?php echo esc_html($v['buyer_name']); ?> · <a href="mailto:<?php echo esc_attr($v['buyer_email']); ?>"><?php echo esc_html($v['buyer_email']); ?></a> · <?php echo esc_html($v['buyer_phone']); ?><br>Platba: <?php echo $v['payment'] === 'transfer' ? 'převodem (výzva k platbě)' : 'na recepci'; ?></td></tr>
+                    <tr><th>Objednal(a)</th><td><?php echo esc_html($v['buyer_name']); ?> · <a href="mailto:<?php echo esc_attr($v['buyer_email']); ?>"><?php echo esc_html($v['buyer_email']); ?></a> · <?php echo esc_html($v['buyer_phone']); ?><br>Platba: <?php echo $v['payment'] === 'transfer' ? 'QR Platba / převod' : 'na recepci'; ?></td></tr>
                     <?php if ($v['redeemed_at']) : ?><tr><th>Uplatněno</th><td><?php echo esc_html(wp_date('j. n. Y H:i', strtotime($v['redeemed_at']))); ?></td></tr><?php endif; ?>
                 </tbody></table>
                 <p>
                     <?php if (in_array($v['status'], ['new', 'awaiting'], true)) {
-                        echo harmony_voucher_button($vid, 'request', $v['status'] === 'awaiting' ? 'Poslat výzvu k platbě znovu' : 'Poslat výzvu k platbě (QR)');
-                        echo harmony_voucher_button($vid, 'paid', 'Zaplaceno – vydat poukaz', 'button button-primary');
+                        echo harmony_voucher_button($vid, 'request', 'Poslat platební údaje znovu');
+                        echo harmony_voucher_button($vid, 'paid', 'Platba přišla – vydat poukaz', 'button button-primary');
                     }
                     if ($v['status'] === 'paid') {
                         echo '<a class="button" target="_blank" href="' . esc_url(add_query_arg(['poukaz' => $v['number'], 'k' => $v['token']], harmony_voucher_page_url())) . '">Tisk / PDF</a> ';
@@ -450,7 +474,7 @@ function harmony_render_vouchers_page(): void
         <?php endif; ?>
 
         <table class="widefat striped">
-            <thead><tr><th>Číslo</th><th>Vytvořeno</th><th>Poukaz</th><th>Hodnota</th><th>Objednal(a)</th><th>Platba</th><th>Stav</th><th>Kód</th></tr></thead>
+            <thead><tr><th>Číslo</th><th>Vytvořeno</th><th>Poukaz</th><th>Hodnota</th><th>Objednal(a)</th><th>Platba</th><th>Stav</th><th>Kód / VS</th></tr></thead>
             <tbody>
             <?php if (!$all) : ?><tr><td colspan="8">Zatím žádné objednávky.</td></tr><?php endif; ?>
             <?php foreach ($all as $p) :

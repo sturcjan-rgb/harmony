@@ -1,7 +1,7 @@
 <?php
 /**
  * Dárkové poukazy (prototyp, mimo navigaci, noindex).
- * ?objednano=N  poděkování · ?platba=N&k=…  QR Platba · ?poukaz=N&k=…  poukaz k tisku / PDF
+ * ?platba=N&k=…  poděkování + QR Platba (hned po objednání) · ?poukaz=N&k=…  poukaz k tisku / PDF
  */
 if (!function_exists('harmony_voucher')) {
     get_header();
@@ -35,8 +35,8 @@ $card = function (array $v, bool $print = false): void {
             <p class="vc-tf"><span data-f="to-wrap"<?php echo $v['to'] ? '' : ' hidden'; ?>>Pro: <b data-f="to"><?php echo esc_html($v['to']); ?></b></span> <span data-f="from-wrap"<?php echo $v['from'] ? '' : ' hidden'; ?>>Od: <b data-f="from"><?php echo esc_html($v['from']); ?></b></span></p>
         </div>
         <div class="vc-r">
-            <div class="vc-qr" id="vc-qr" data-code="<?php echo esc_attr($code); ?>"><?php echo $code ? '' : '<span>QR kód<br>po zaplacení</span>'; ?></div>
-            <p class="vc-code"><?php echo $code ? esc_html($code) : '•••••'; ?></p>
+            <div class="vc-qr" id="vc-qr" data-code="<?php echo esc_attr($code); ?>"><?php echo $code ? '' : '<span>QR kód<br>poukazu</span>'; ?></div>
+            <p class="vc-code"><?php echo $code ? esc_html(harmony_voucher_code_display($code)) : '•••• ••••'; ?></p>
             <p class="vc-valid"><?php echo !empty($v['valid_until']) ? 'Platí do ' . esc_html(wp_date('j. n. Y', strtotime($v['valid_until']))) : 'Platnost 12 měsíců od vydání'; ?></p>
             <p class="vc-addr">Gregorova 2599, Písek<br>773 994 994 · harmonypisek.cz</p>
         </div>
@@ -56,8 +56,8 @@ if (isset($_GET['poukaz'])) {
     <?php else : ?>
         <div class="vc-sheet"><?php $card($v, true); ?></div>
         <p class="vc-note noprint"><button onclick="print()">Vytisknout / uložit jako PDF</button> Poukaz vytiskněte na A4 a odstřihněte podle okraje. Kód je jedinečný – neposílejte ho nikomu jinému než obdarovanému.</p>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-        <script>var q=document.getElementById('vc-qr');new QRCode(q,{text:q.dataset.code,width:116,height:116,correctLevel:QRCode.CorrectLevel.M});</script>
+        <script src="<?php echo esc_url(get_template_directory_uri() . '/assets/js/qrcode.js'); ?>"></script>
+        <script>var q=document.getElementById('vc-qr'),g=qrcode(0,'M');g.addData(q.dataset.code);g.make();q.innerHTML=g.createSvgTag({cellSize:4,margin:0,scalable:true});</script>
     <?php endif; ?>
     </body></html><?php
     return;
@@ -66,31 +66,40 @@ if (isset($_GET['poukaz'])) {
 get_header();
 the_post();
 
-/* ---------- QR Platba ---------- */
+/* ---------- Poděkování + QR Platba ---------- */
 if (isset($_GET['platba'])) {
     $v = $find((int) $_GET['platba'], (string) ($_GET['k'] ?? ''));
     $s = harmony_voucher_settings();
-    harmony_sub_hero('Platba poukazu', 'Naskenujte QR kód v bankovní aplikaci, údaje se vyplní samy.');
+    $paid = $v && in_array($v['status'], ['paid', 'redeemed'], true);
+    harmony_sub_hero($paid ? 'Poukaz je zaplacený' : 'Zaplaťte poukaz', $paid ? 'Děkujeme, platba dorazila.' : 'Objednávka je přijatá. Naskenujte QR kód v bankovní aplikaci – údaje se vyplní samy.');
     ?>
-    <div class="wrap" style="padding:56px 0 110px">
+    <div class="wrap" style="padding-top:56px;padding-bottom:110px">
         <?php if (!$v) : ?>
             <p class="sec-p">Odkaz není platný. Zavolejte prosím na recepci 773 994 994.</p>
-        <?php elseif ($v['status'] === 'paid' || $v['status'] === 'redeemed') : ?>
-            <p class="sec-p">Objednávka č. <?php echo (int) $v['number']; ?> je už zaplacená. Děkujeme!</p>
+        <?php elseif ($paid) : ?>
+            <p class="sec-p">Poukaz s kódem <?php echo esc_html(harmony_voucher_code_display($v['code'])); ?> je zaplacený. Poslali jsme vám ho e-mailem, případně si ho vyzvedněte na recepci.</p>
+        <?php elseif ($v['status'] === 'cancelled') : ?>
+            <p class="sec-p">Tato objednávka byla zrušena. Zavolejte prosím na recepci 773 994 994.</p>
         <?php else : $spd = harmony_voucher_spd($v); ?>
             <div class="pay">
-                <div class="pay-qr" id="payqr" data-spd="<?php echo esc_attr($spd); ?>"><?php echo $spd ? '' : '<span>QR Platba bude dostupná po doplnění čísla účtu v administraci.</span>'; ?></div>
-                <table class="hweek">
-                    <tr><th>Částka</th><td><?php echo esc_html(harmony_voucher_money($v['value'])); ?></td></tr>
-                    <tr><th>Účet</th><td><?php echo esc_html($s['account'] ?: ($s['iban'] ?: 'doplníme')); ?></td></tr>
-                    <tr><th>Variabilní symbol</th><td><?php echo (int) $v['number']; ?></td></tr>
-                    <tr><th>Poukaz</th><td><?php echo esc_html($v['label']); ?></td></tr>
-                </table>
+                <div class="pay-qr" id="payqr" data-spd="<?php echo esc_attr($spd); ?>"><?php echo $spd ? '' : '<span>QR Platba bude dostupná po doplnění čísla účtu.</span>'; ?></div>
+                <div>
+                    <table class="hweek">
+                        <tr><th>Částka</th><td><?php echo esc_html(harmony_voucher_money($v['value'])); ?></td></tr>
+                        <tr><th>Účet</th><td><?php echo esc_html($s['account'] ?: chunk_split(harmony_voucher_iban(), 4, ' ')); ?></td></tr>
+                        <tr><th>Variabilní symbol</th><td><strong><?php echo esc_html($v['code']); ?></strong></td></tr>
+                        <tr><th>Poukaz</th><td><?php echo esc_html($v['label']); ?></td></tr>
+                    </table>
+                    <?php if (harmony_voucher_iban_is_demo()) : ?><p class="vo-err" style="margin-top:16px">Staging: ukázkový účet z dokumentace QR Platby. Neplaťte – doplňte skutečný účet v Harmony → Poukazy → Nastavení.</p><?php endif; ?>
+                </div>
             </div>
-            <p class="sec-p" style="margin-top:24px">Po připsání platby vám poukaz pošleme e-mailem jako PDF k vytištění.</p>
+            <div class="pay-next">
+                <p><strong>Co bude dál?</strong> Po připsání platby (obvykle do 1–2 pracovních dnů) vám poukaz pošleme e-mailem jako PDF k vytištění. Platební údaje máte i v e-mailu.</p>
+                <p>Raději platíte na místě? Zaplaťte na recepci klubu (Gregorova 2599, Písek) – stačí nahlásit variabilní symbol <strong><?php echo esc_html($v['code']); ?></strong>.</p>
+            </div>
             <?php if ($spd) : ?>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-                <script>var p=document.getElementById('payqr');new QRCode(p,{text:p.dataset.spd,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});</script>
+                <script src="<?php echo esc_url(get_template_directory_uri() . '/assets/js/qrcode.js'); ?>"></script>
+                <script>var p=document.getElementById('payqr'),g=qrcode(0,'M');g.addData(p.dataset.spd);g.make();p.innerHTML=g.createSvgTag({cellSize:6,margin:0,scalable:true});</script>
             <?php endif; ?>
         <?php endif; ?>
     </div>
@@ -104,10 +113,10 @@ $services = harmony_voucher_services();
 $amounts = harmony_voucher_amounts();
 $err = isset($_GET['chyba']) ? sanitize_text_field(wp_unslash($_GET['chyba'])) : '';
 $done = (int) ($_GET['objednano'] ?? 0);
-harmony_sub_hero('Dárkové poukazy', 'Darujte pohyb a relax. Vyberte částku nebo službu, design a věnování – poukaz připravíme na recepci.', [
+harmony_sub_hero('Dárkové poukazy', 'Darujte pohyb a relax. Vyberte částku nebo službu, design a věnování, zaplaťte QR kódem a poukaz vám přijde e-mailem.', [
     ['12 měsíců', 'platnost'],
     ['3 designy', 'k výběru'],
-    ['Na recepci', 'nebo převodem'],
+    ['QR Platba', 'hned po objednání'],
 ]);
 $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' => 'forest', 'to' => '', 'from' => '', 'message' => 'Užij si pohyb i relax!', 'code' => ''];
 ?>
@@ -168,27 +177,23 @@ $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' 
             </fieldset>
 
             <fieldset>
-                <legend><span>4</span> Vaše údaje a platba</legend>
+                <legend><span>4</span> Vaše údaje</legend>
                 <div class="vo-row">
                     <label>Jméno a příjmení *<input name="buyer_name" required autocomplete="name"></label>
                     <label>Telefon<input name="buyer_phone" type="tel" autocomplete="tel"></label>
                 </div>
                 <label>E-mail *<input name="buyer_email" type="email" required autocomplete="email"></label>
-                <div class="vo-pay">
-                    <label><input type="radio" name="payment" value="reception" checked><span><b>Zaplatím a vyzvednu na recepci</b>Poukaz vytiskneme na recepci, obvykle do druhého dne.</span></label>
-                    <label><input type="radio" name="payment" value="transfer"><span><b>Pošlete mi výzvu k platbě</b>Zaplatíte převodem nebo QR kódem, poukaz přijde e-mailem jako PDF.</span></label>
-                </div>
                 <label class="vo-gdpr"><input type="checkbox" name="gdpr" value="1" required> Souhlasím se zpracováním údajů pro vyřízení objednávky.</label>
             </fieldset>
 
-            <button class="btn vo-submit" type="submit">Objednat poukaz · <span id="vo-total">1 000 Kč</span></button>
-            <p class="tnote">Objednávka je nezávazná, platí se až při vyzvednutí nebo podle výzvy k platbě.</p>
+            <button class="btn vo-submit" type="submit">Objednat a zaplatit · <span id="vo-total">1 000 Kč</span></button>
+            <p class="tnote">Po odeslání hned uvidíte QR kód k platbě. Po připsání platby vám poukaz pošleme e-mailem jako PDF. Zaplatit můžete i na recepci.</p>
         </div>
 
         <aside class="vo-prev">
             <p class="vo-prev-l">Náhled poukazu</p>
             <?php $card($preview); ?>
-            <p class="tnote">Jedinečný kód a QR kód dostane poukaz až po zaplacení – na recepci ho při uplatnění ověříme.</p>
+            <p class="tnote">Každý poukaz má jedinečný kód, který platí až po zaplacení – na recepci ho při uplatnění ověříme.</p>
         </aside>
     </form>
     <?php endif; ?>

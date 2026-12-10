@@ -469,3 +469,6 @@ body.has-alert main [id]{scroll-margin-top:150px}
 @media(max-width:900px){.vo{grid-template-columns:1fr}.vo-prev{position:static;order:-1}}
 @media(max-width:520px){.vo-row{grid-template-columns:1fr}.vc{grid-template-columns:1fr 104px;padding:14px;gap:10px}.vc-val{font-size:28px}.vc-qr{width:80px;height:80px}.vc-logo{height:22px}}
 .vo-custom[hidden],.vo-kind[hidden]{display:none!important}
+.pay-qr svg{width:220px;height:220px;display:block}
+.pay-next{max-width:680px;margin-top:28px;color:var(--muted)}
+.pay-next p+p{margin-top:10px}
