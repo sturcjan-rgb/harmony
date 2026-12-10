@@ -357,3 +357,40 @@ window.addEventListener('load', function () {
         if (e.key === 'ArrowRight') lb.querySelector('.lb-n').click();
     });
 })();
+
+/* Dárkové poukazy: živý náhled */
+(function () {
+    var f = document.getElementById('voform'), vc = document.getElementById('vc');
+    if (!f || !vc) return;
+    var money = function (n) { return n.toLocaleString('cs-CZ').replace(/ /g, ' ') + ' Kč'; };
+    var set = function (k, v) { var e = vc.querySelector('[data-f="' + k + '"]'); if (e) e.textContent = v; };
+    function update() {
+        var kind = f.querySelector('[name=kind]:checked').value;
+        f.querySelectorAll('.vo-kind').forEach(function (b) { b.hidden = b.dataset.kind !== kind; });
+        var label, value = 0;
+        if (kind === 'service') {
+            var s = f.querySelector('[name=service]:checked');
+            if (!s) { s = f.querySelector('[name=service]'); if (s) s.checked = true; }
+            label = s ? s.dataset.label : ''; value = s ? +s.dataset.value : 0;
+        } else {
+            var a = f.querySelector('[name=amount]:checked');
+            var custom = a && a.value === '-1';
+            f.querySelector('.vo-custom').hidden = !custom;
+            value = custom ? (+f.querySelector('[name=amount_custom]').value || 0) : +a.value;
+            label = 'Na libovolné služby klubu';
+        }
+        set('label', label); set('value', money(value));
+        document.getElementById('vo-total').textContent = money(value);
+        var d = f.querySelector('[name=design]:checked').value;
+        vc.className = 'vc vc-' + d;
+        var to = f.to.value.trim(), from = f.from.value.trim();
+        set('to', to); set('from', from);
+        vc.querySelector('[data-f="to-wrap"]').hidden = !to;
+        vc.querySelector('[data-f="from-wrap"]').hidden = !from;
+        set('message', f.message.value);
+        document.getElementById('msgc').textContent = 160 - f.message.value.length;
+    }
+    f.addEventListener('input', update);
+    f.addEventListener('change', update);
+    update();
+})();

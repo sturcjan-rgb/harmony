@@ -38,6 +38,9 @@ add_action('wp_enqueue_scripts', function () {
 
     wp_enqueue_style('harmony-prototype', $uri . '/assets/css/prototype.css', [], filemtime($dir . '/assets/css/prototype.css'));
     wp_enqueue_style('harmony-site', $uri . '/assets/css/site.css', ['harmony-prototype'], filemtime($dir . '/assets/css/site.css'));
+    if (is_page('poukazy')) {
+        wp_enqueue_style('harmony-voucher', $uri . '/assets/css/voucher.css', ['harmony-site'], filemtime($dir . '/assets/css/voucher.css'));
+    }
     wp_enqueue_script('harmony', $uri . '/assets/js/main.js', [], filemtime($dir . '/assets/js/main.js'), true);
 
     // Plugin má vlastní základní styl rozvrhu – šablona si ho řeší sama.
