@@ -370,3 +370,32 @@ function harmony_photo_band(array $images): void
     }
     echo '</div>';
 }
+
+/** Fotky galerie klubu (gym_gallery): [fotky, použité kategorie slug => název]. */
+function harmony_gallery_photos(): array
+{
+    $items = get_posts(['post_type' => 'gym_gallery', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'menu_order date', 'order' => 'DESC']);
+    $tax = taxonomy_exists('gym_gallery_category') ? 'gym_gallery_category' : '';
+    $photos = [];
+    $used = [];
+    foreach ($items as $it) {
+        $id = get_post_thumbnail_id($it);
+        $file = $id ? get_attached_file($id) : '';
+        if (!$id || !$file || !file_exists($file)) {
+            continue; // chybí obrázek nebo soubor na disku
+        }
+        $terms = $tax ? wp_get_post_terms($it->ID, $tax) : [];
+        $slugs = [];
+        foreach (is_array($terms) ? $terms : [] as $t) {
+            $slugs[] = $t->slug;
+            $used[$t->slug] = $t->name;
+        }
+        $photos[] = [
+            'thumb' => wp_get_attachment_image_url($id, 'harmony-card') ?: wp_get_attachment_image_url($id, 'large'),
+            'full' => wp_get_attachment_image_url($id, 'large'),
+            'alt' => get_the_title($it),
+            'cats' => $slugs,
+        ];
+    }
+    return [$photos, $used];
+}

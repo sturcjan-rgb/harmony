@@ -56,6 +56,38 @@ $more = [
         </aside>
     </div>
 
+    <?php [$photos] = harmony_gallery_photos();
+    if ($photos) :
+        // výběr: z každé kategorie postupně, ať je vidět celý klub
+        $pick = [];
+        $byCat = [];
+        foreach ($photos as $ph) {
+            $byCat[$ph['cats'][0] ?? '-'][] = $ph;
+        }
+        while (count($pick) < 9 && $byCat) {
+            foreach ($byCat as $k => &$list) {
+                if ($list) {
+                    $pick[] = array_shift($list);
+                }
+                if (!$list) {
+                    unset($byCat[$k]);
+                }
+                if (count($pick) >= 9) {
+                    break;
+                }
+            }
+            unset($list);
+        } ?>
+        <section class="sub-sec">
+            <div class="sec-row"><h2 class="sec-h">Jak to u nás vypadá</h2><a class="more" href="<?php echo esc_url(harmony_link('galerie')); ?>">Celá galerie (<?php echo count($photos); ?> fotek)</a></div>
+            <div class="gal gal-8">
+                <?php foreach ($pick as $ph) : ?>
+                    <a href="<?php echo esc_url($ph['full']); ?>" class="gal-i" data-lb><img src="<?php echo esc_url($ph['thumb']); ?>" alt="<?php echo esc_attr($ph['alt']); ?>" loading="lazy"></a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
     <nav class="more-links" aria-label="O klubu">
         <?php foreach ($more as [$t, $u]) : ?><a href="<?php echo esc_url($u); ?>"><?php echo esc_html($t); ?></a><?php endforeach; ?>
     </nav>
