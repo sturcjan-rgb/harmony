@@ -294,3 +294,60 @@ window.addEventListener('load', function () {
     requestAnimationFrame(go);
     setTimeout(go, 450);
 });
+
+/* Galerie: filtr kategorií */
+(function () {
+    var chips = document.getElementById('galchips');
+    if (!chips) return;
+    chips.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        chips.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        var g = b.dataset.g;
+        document.querySelectorAll('#gal .gal-i').forEach(function (a) {
+            a.hidden = !!g && (' ' + a.dataset.cats + ' ').indexOf(' ' + g + ' ') === -1;
+        });
+    });
+})();
+
+/* Prohlížeč fotek: odkazy s data-lb, fotky v pásu pod nadpisem a náhledy u lekcí */
+(function () {
+    var sel = 'a[data-lb], .pband a, .thumbs a';
+    if (!document.querySelector(sel)) return;
+    var lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.hidden = true;
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<img alt=""><button type="button" class="lb-x" aria-label="Zavřít">×</button><button type="button" class="lb-p" aria-label="Předchozí">‹</button><button type="button" class="lb-n" aria-label="Další">›</button><div class="lb-c"></div>';
+    document.body.appendChild(lb);
+    var img = lb.querySelector('img'), cap = lb.querySelector('.lb-c'), list = [], i = 0;
+    function show() {
+        var a = list[i];
+        img.src = a.href;
+        img.alt = (a.querySelector('img') || {}).alt || '';
+        cap.textContent = (img.alt ? img.alt + ' · ' : '') + (i + 1) + ' / ' + list.length;
+    }
+    function close() { lb.hidden = true; img.src = ''; document.body.style.overflow = ''; }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest(sel);
+        if (!a || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        var group = a.closest('.gal, .pband, .thumbs') || document;
+        list = Array.prototype.filter.call(group.querySelectorAll(sel), function (x) { return !x.hidden; });
+        i = Math.max(0, list.indexOf(a));
+        show();
+        lb.hidden = false;
+        document.body.style.overflow = 'hidden';
+    });
+    lb.querySelector('.lb-x').onclick = close;
+    lb.querySelector('.lb-p').onclick = function () { i = (i - 1 + list.length) % list.length; show(); };
+    lb.querySelector('.lb-n').onclick = function () { i = (i + 1) % list.length; show(); };
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) {
+        if (lb.hidden) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') lb.querySelector('.lb-p').click();
+        if (e.key === 'ArrowRight') lb.querySelector('.lb-n').click();
+    });
+})();

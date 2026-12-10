@@ -22,7 +22,7 @@ add_action('init', function () {
             'show_in_rest' => true,
             'menu_icon' => 'dashicons-groups',
             'supports' => ['title', 'editor', 'thumbnail', 'excerpt'],
-            'rewrite' => ['slug' => 'trainers'],
+            'rewrite' => ['slug' => 'trainer', 'with_front' => false], // stejně jako GymEdge na ostrém webu: /trainer/jmeno/
         ]);
     }
 
@@ -39,7 +39,35 @@ add_action('init', function () {
             'show_in_rest' => true,
             'menu_icon' => 'dashicons-heart',
             'supports' => ['title', 'editor', 'thumbnail', 'excerpt'],
-            'rewrite' => ['slug' => 'classes'],
+            'rewrite' => ['slug' => 'class', 'with_front' => false], // stejně jako GymEdge: /class/nazev/
+        ]);
+    }
+
+    // Galerie (data z GymEdge): fotky = položky s náhledovým obrázkem, kategorie = filtr na stránce Galerie
+    if (!post_type_exists('gym_gallery')) {
+        register_post_type('gym_gallery', [
+            'labels' => [
+                'name' => 'Galerie',
+                'singular_name' => 'Fotka',
+                'add_new_item' => 'Přidat fotku',
+                'edit_item' => 'Upravit fotku',
+                'menu_name' => 'Galerie',
+            ],
+            'public' => false,
+            'show_ui' => true,
+            'show_in_rest' => true,
+            'menu_icon' => 'dashicons-format-gallery',
+            'supports' => ['title', 'thumbnail', 'page-attributes'],
+        ]);
+    }
+    if (!taxonomy_exists('gym_gallery_category')) {
+        register_taxonomy('gym_gallery_category', 'gym_gallery', [
+            'labels' => ['name' => 'Kategorie galerie', 'singular_name' => 'Kategorie', 'menu_name' => 'Kategorie'],
+            'public' => false,
+            'show_ui' => true,
+            'show_admin_column' => true,
+            'show_in_rest' => true,
+            'hierarchical' => true,
         ]);
     }
 

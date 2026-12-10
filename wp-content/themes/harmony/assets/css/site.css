@@ -357,3 +357,28 @@ table.hweek{width:100%;border-collapse:collapse;font-size:15px}
 /* Kotvy (#rozvrh, #cenik…) pod pevnou hlavičkou */
 main [id]{scroll-margin-top:110px}
 body.has-alert main [id]{scroll-margin-top:150px}
+
+/* Galerie */
+.gal-page{padding:56px 0 110px}
+.gal-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.gal-chips button{font:inherit;font-weight:600;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.gal-chips button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gal-i{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--mineral)}
+.gal-i img{width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.gal-i:hover img{transform:scale(1.05)}
+.gal-i[hidden]{display:none}
+@media(max-width:900px){.gal{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.gal{grid-template-columns:repeat(2,1fr)}}
+
+/* Prohlížeč fotek (galerie, pás fotek, detail lekce) */
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(8,24,19,.94);display:grid;place-items:center;padding:56px 70px}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb button{position:absolute;border:0;background:none;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:14px;opacity:.85}
+.lb button:hover{opacity:1}
+.lb .lb-x{top:10px;right:14px}
+.lb .lb-p{left:8px;top:50%;transform:translateY(-50%)}
+.lb .lb-n{right:8px;top:50%;transform:translateY(-50%)}
+.lb .lb-c{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:14px}
+@media(max-width:600px){.lb{padding:50px 8px}}
