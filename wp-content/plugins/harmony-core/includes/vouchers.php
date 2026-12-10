@@ -3,7 +3,7 @@
  * Dárkové poukazy (prototyp).
  *
  * Tok: objednávka z webu (vznikne kód = variabilní symbol) → zákazník hned zaplatí QR Platbou
- * → recepce po připsání platby klikne „Platba přišla“ → poukaz začne platit → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
+ * → recepce po připsání platby klikne „Platba přišla“ → poukaz začne platit a odejde zákazníkovi e-mailem → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
  *
  * Ochrana: kód (8 číslic, zároveň variabilní symbol) je náhodný (~90 milionů možností), poukaz platí až po potvrzení platby,
  * ověřuje se jen v administraci, eviduje se v databázi se stavem a platností; uplatnit jde jen jednou. QR na poukazu obsahuje jen kód.
@@ -361,13 +361,10 @@ add_action('admin_post_harmony_voucher_action', function () {
             update_post_meta($id, '_status', 'paid');
             update_post_meta($id, '_valid_until', wp_date('Y-m-d', strtotime('+' . (int) $s['valid_months'] . ' months')));
             harmony_voucher_log($id, 'Zaplaceno – poukaz ' . get_post_meta($id, '_code', true) . ' platí');
+            harmony_voucher_send($id); // zaplaceno = poukaz rovnou odejde zákazníkovi
             break;
         case 'send':
-            $v = harmony_voucher($id);
-            harmony_voucher_mail($id, $v['buyer_email'], "Váš dárkový poukaz do Harmony č. {$v['number']}",
-                "Dobrý den,\n\nděkujeme za platbu. Dárkový poukaz si stáhnete a vytisknete zde:\n" . add_query_arg(['poukaz' => $v['number'], 'k' => $v['token']], harmony_voucher_page_url())
-                . "\n\nKód poukazu: {$v['code']}\nPlatnost do: " . wp_date('j. n. Y', strtotime($v['valid_until'])) . "\n\nHarmony Sport & Relax Club");
-            harmony_voucher_log($id, 'Poukaz odeslán e-mailem');
+            harmony_voucher_send($id);
             break;
         case 'redeem':
             if ($v['status'] !== 'paid') {
@@ -387,6 +384,17 @@ add_action('admin_post_harmony_voucher_action', function () {
     exit;
 });
 
+/** Pošle zákazníkovi poukaz (odkaz na tisk / PDF). */
+function harmony_voucher_send(int $id): void
+{
+    $v = harmony_voucher($id);
+    $code = harmony_voucher_code_display($v['code']);
+    harmony_voucher_mail($id, $v['buyer_email'], "Váš dárkový poukaz do Harmony ({$code})",
+        "Dobrý den,\n\nděkujeme za platbu. Dárkový poukaz si stáhnete a vytisknete zde:\n" . add_query_arg(['poukaz' => $v['number'], 'k' => $v['token']], harmony_voucher_page_url())
+        . "\n\nKód poukazu: {$code}\nPlatnost do: " . wp_date('j. n. Y', strtotime($v['valid_until'])) . "\n\nObdarovaný předloží poukaz (vytištěný nebo v mobilu) na recepci klubu, Gregorova 2599, Písek.\n\nHarmony Sport & Relax Club\n773 994 994");
+    harmony_voucher_log($id, 'Poukaz odeslán e-mailem na ' . $v['buyer_email']);
+}
+
 function harmony_voucher_button(int $id, string $do, string $label, string $class = 'button'): string
 {
     return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline">'
@@ -400,7 +408,7 @@ function harmony_render_vouchers_page(): void
     $s = harmony_voucher_settings();
     $msgs = [
         'nastaveni' => 'Nastavení uloženo.', 'nenalezen' => 'Poukaz s tímto kódem neexistuje.', 'preklep' => 'Kód poukazu má 8 číslic – zkontrolujte ho.',
-        'request' => 'Platební údaje odeslány znovu.', 'paid' => 'Zaplaceno – poukaz platí.', 'send' => 'Poukaz odeslán e-mailem.',
+        'request' => 'Platební údaje odeslány znovu.', 'paid' => 'Zaplaceno – poukaz platí a odešel zákazníkovi e-mailem.', 'send' => 'Poukaz odeslán znovu.',
         'redeem' => 'Poukaz uplatněn.', 'cancel' => 'Objednávka zrušena.', 'nelze' => 'Uplatnit jde jen zaplacený a dosud neuplatněný poukaz.',
     ];
     $msg = sanitize_key($_GET['msg'] ?? '');
@@ -449,11 +457,11 @@ function harmony_render_vouchers_page(): void
                 <p>
                     <?php if (in_array($v['status'], ['new', 'awaiting'], true)) {
                         echo harmony_voucher_button($vid, 'request', 'Poslat platební údaje znovu');
-                        echo harmony_voucher_button($vid, 'paid', 'Platba přišla – vydat poukaz', 'button button-primary');
+                        echo harmony_voucher_button($vid, 'paid', 'Platba přišla – vydat a poslat poukaz', 'button button-primary');
                     }
                     if ($v['status'] === 'paid') {
                         echo '<a class="button" target="_blank" href="' . esc_url(add_query_arg(['poukaz' => $v['number'], 'k' => $v['token']], harmony_voucher_page_url())) . '">Tisk / PDF</a> ';
-                        echo harmony_voucher_button($vid, 'send', 'Poslat poukaz e-mailem');
+                        echo harmony_voucher_button($vid, 'send', 'Poslat poukaz znovu');
                         if (!$expired) {
                             echo harmony_voucher_button($vid, 'redeem', 'Uplatnit poukaz', 'button button-primary');
                         }
