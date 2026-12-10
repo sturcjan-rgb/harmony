@@ -353,3 +353,7 @@ table.hweek{width:100%;border-collapse:collapse;font-size:15px}
 .pband + *{margin-top:0}
 .wrap:has(.pband) + #wellness{margin-top:56px}
 @media(max-width:800px){.pband,.pband.n4{grid-template-columns:1fr 1fr}.pband .pb-i{height:180px}.pband .pb-i:first-child{grid-column:1/-1;height:240px}}
+
+/* Kotvy (#rozvrh, #cenik…) pod pevnou hlavičkou */
+main [id]{scroll-margin-top:110px}
+body.has-alert main [id]{scroll-margin-top:150px}

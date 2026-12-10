@@ -283,3 +283,14 @@ document.querySelectorAll('.map[data-src]').forEach(function (m) {
         m.appendChild(f);
     });
 });
+
+/* Po načtení obrázků se stránka posune – u kotvy v adrese dorovnáme pozici. */
+window.addEventListener('load', function () {
+    if (!location.hash || location.hash.length < 2) return;
+    var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!t) return;
+    // obsah nad kotvou se ještě dorenderovává (rozvrh, panel „dnes“) – dorovnat dvakrát, bez animace
+    var go = function () { t.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    requestAnimationFrame(go);
+    setTimeout(go, 450);
+});
