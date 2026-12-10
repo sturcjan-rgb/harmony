@@ -135,9 +135,9 @@
     var el = $('#days');
     el.innerHTML = S.days.map(function (d, i) {
       return '<button type="button" role="tab" aria-selected="' + (i === selDay) + '" data-i="' + i + '"><b>' + esc(d.short) + '</b><span>' + esc(d.dm) + '</span></button>';
-    }).join('');
+    }).join('') + '<button type="button" role="tab" class="wk-btn" aria-selected="' + (selDay === 'week') + '" data-i="week"><b>Celý týden</b></button>';
     $$('button', el).forEach(function (b) {
-      b.addEventListener('click', function () { selDay = +b.dataset.i; renderDays(); renderSched(); });
+      b.addEventListener('click', function () { selDay = b.dataset.i === 'week' ? 'week' : +b.dataset.i; renderDays(); renderSched(); });
     });
   }
 
@@ -155,7 +155,48 @@
     });
   }
 
+  function lessonFlag(s) {
+    return s.flag ? '<span class="flag">' + esc(s.flag) + '</span>' : '';
+  }
+
+  // Celý týden: sedm sloupců (na mobilu seznam po dnech)
+  function renderWeek() {
+    var match = function (s) { return !selCat || (s.cats || []).indexOf(selCat) !== -1; };
+    var h = '<div class="wk-grid">';
+    var l = '';
+    S.days.forEach(function (day) {
+      var isToday = day.date === todayStr;
+      var list = day.items.slice().sort(function (a, b) { return m(a.start) - m(b.start); });
+      h += '<div class="wk-col' + (isToday ? ' wk-today' : '') + (day.date < todayStr ? ' gone' : '') + '"><div class="wk-dh">' + esc(day.short) + ' <span>' + (isToday ? 'dnes' : esc(day.dm)) + '</span></div>';
+      l += '<li class="wk-lh' + (isToday ? ' wk-today' : '') + '">' + esc(day.short) + ' ' + esc(day.dm) + (isToday ? ' · dnes' : '') + '</li>';
+      if (!list.length) {
+        h += '<p class="wk-empty">' + (day.closed ? 'Zavřeno.' : 'Bez lekcí.') + '</p>';
+        l += '<li class="empty" style="display:block">' + (day.closed ? 'Zavřeno.' : 'Bez lekcí.') + '</li>';
+      }
+      list.forEach(function (s) {
+        var past = (isToday && m(s.end) <= nowM) || day.date < todayStr;
+        var cls = 'wk-ls c-' + ((s.cats && s.cats[0]) || 'none') + ' st-' + s.status + (past ? ' past' : '') + (match(s) ? '' : ' dim');
+        var tag = s.status === 'cancel' || past ? 'div' : 'a';
+        var who = s.status === 'normal' ? [s.who, s.room && s.room !== 'Sál 1' ? s.room.toLowerCase() : ''].filter(Boolean).join(' · ') : '';
+        h += '<' + tag + ' class="' + cls + '"' + (tag === 'a' ? ' href="' + esc(s.book) + '"' : '') + ' title="' + esc(s.name + ', ' + t(s.start) + '–' + t(s.end) + (s.who ? ', ' + s.who : '') + (s.note ? ' – ' + s.note : '')) + '">' +
+          '<b>' + esc(t(s.start)) + '</b><em>' + esc(s.name) + '</em>' + (who ? '<small>' + esc(who) + '</small>' : '') + lessonFlag(s) + '</' + tag + '>';
+        if (match(s)) {
+          l += '<li class="st-' + esc(s.status) + (past ? ' past' : '') + '"><span class="t">' + esc(t(s.start)) + '</span>' +
+            '<span class="n c-' + ((s.cats && s.cats[0]) || 'none') + '"><span class="sw"></span>' + esc(s.name) + lessonFlag(s) + '</span>' +
+            '<span class="w">' + esc([s.who, (s.room || '').toLowerCase()].filter(Boolean).join(', ')) + '</span>' +
+            (past || s.status === 'cancel' ? '' : '<a class="btn sm" href="' + esc(s.book) + '">Rezervovat</a>') + '</li>';
+        }
+      });
+      h += '</div>';
+    });
+    $('#board').innerHTML = h + '</div>';
+    $('#board').classList.add('is-week');
+    $('#list').innerHTML = l;
+  }
+
   function renderSched() {
+    if (selDay === 'week') { renderWeek(); return; }
+    $('#board').classList.remove('is-week');
     var day = S.days[selDay];
     var list = day.items.slice().sort(function (a, b) { return m(a.start) - m(b.start); });
     var isToday = day.date === todayStr;

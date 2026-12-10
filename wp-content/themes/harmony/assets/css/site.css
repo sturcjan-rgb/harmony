@@ -243,3 +243,34 @@ a.person:hover .pn{text-decoration:underline;text-decoration-thickness:2px;text-
   .tn time b,.tn-first time b{font-size:22px}
   .tn-arrow{display:none}
 }
+
+/* --------------------------------------------------------------------------
+ * Rozvrh: režim Celý týden
+ * -------------------------------------------------------------------------- */
+.days .wk-btn{width:auto;padding:10px 16px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--lime);color:var(--lime)}
+.days .wk-btn b{font-size:17px;line-height:1.35;white-space:nowrap;font-variation-settings:normal;font-family:"Outfit",sans-serif;font-weight:700}
+.days .wk-btn:hover{background:rgba(199,234,70,.12)}
+.days .wk-btn[aria-selected="true"]{background:var(--lime);color:var(--forest)}
+.board.is-week{padding:14px}
+.wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wk-col{background:rgba(255,255,255,.04);border-radius:8px;padding:10px 8px;min-height:260px}
+.wk-col.wk-today{box-shadow:inset 0 0 0 2px var(--lime)}
+.wk-col.gone{opacity:.55}
+.wk-dh{display:flex;justify-content:space-between;align-items:baseline;font-family:"Outfit",sans-serif;font-weight:700;font-size:18px;color:#fff;margin-bottom:10px}
+.wk-dh span{font-family:"Archivo",sans-serif;font-weight:500;font-size:12px;opacity:.6}
+.wk-col.wk-today .wk-dh span{color:var(--lime);opacity:1}
+.wk-ls{display:block;background:var(--c);color:#16201b;border-radius:6px;padding:7px 8px;margin-bottom:6px;text-decoration:none;line-height:1.25;transition:transform .15s var(--ease)}
+a.wk-ls:hover{transform:translateY(-2px)}
+.wk-ls b{display:block;font-size:12px;font-weight:700}
+.wk-ls em{display:block;font-style:normal;font-family:"Outfit",sans-serif;font-weight:600;font-size:14px}
+.wk-ls small{display:block;font-size:12px;opacity:.75;margin-top:1px}
+.wk-ls .flag{margin-top:4px}
+.wk-ls.past{opacity:.45}
+.wk-ls.dim{opacity:.18}
+.wk-ls.st-cancel{background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.wk-ls.st-cancel em{text-decoration:line-through}
+.wk-ls.st-cancel .flag{background:var(--lime);color:var(--forest)}
+.wk-empty{font-size:13px;color:rgba(255,255,255,.55);padding:6px 2px}
+.list .wk-lh{display:block!important;grid-template-columns:none;font-family:"Outfit",sans-serif;font-weight:700;font-size:18px;color:#fff;padding:22px 0 6px;border-bottom:0}
+.list .wk-lh.wk-today{color:var(--lime)}
+@media (max-width:1100px){.wk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
