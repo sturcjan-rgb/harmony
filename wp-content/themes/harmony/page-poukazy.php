@@ -77,7 +77,7 @@ if (isset($_GET['platba'])) {
         <?php if (!$v) : ?>
             <p class="sec-p">Odkaz není platný. Zavolejte prosím na recepci 773 994 994.</p>
         <?php elseif ($paid) : ?>
-            <p class="sec-p">Poukaz s kódem <?php echo esc_html(harmony_voucher_code_display($v['code'])); ?> je zaplacený. Poslali jsme vám ho e-mailem, případně si ho vyzvedněte na recepci.</p>
+            <p class="sec-p">Poukaz s kódem <?php echo esc_html(harmony_voucher_code_display($v['code'])); ?> je zaplacený. Poslali jsme vám ho e-mailem jako PDF k vytištění.</p>
         <?php elseif ($v['status'] === 'cancelled') : ?>
             <p class="sec-p">Tato objednávka byla zrušena. Zavolejte prosím na recepci 773 994 994.</p>
         <?php else : $spd = harmony_voucher_spd($v); ?>
@@ -95,7 +95,7 @@ if (isset($_GET['platba'])) {
             </div>
             <div class="pay-next">
                 <p><strong>Co bude dál?</strong> Po připsání platby (obvykle do 1–2 pracovních dnů) vám poukaz pošleme e-mailem jako PDF k vytištění. Platební údaje máte i v e-mailu.</p>
-                <p>Raději platíte na místě? Zaplaťte na recepci klubu (Gregorova 2599, Písek) – stačí nahlásit variabilní symbol <strong><?php echo esc_html($v['code']); ?></strong>.</p>
+
             </div>
             <?php if ($spd) : ?>
                 <script src="<?php echo esc_url(get_template_directory_uri() . '/assets/js/qrcode.js'); ?>"></script>
@@ -112,7 +112,6 @@ if (isset($_GET['platba'])) {
 $services = harmony_voucher_services();
 $amounts = harmony_voucher_amounts();
 $err = isset($_GET['chyba']) ? sanitize_text_field(wp_unslash($_GET['chyba'])) : '';
-$done = (int) ($_GET['objednano'] ?? 0);
 harmony_sub_hero('Dárkové poukazy', 'Darujte pohyb a relax. Vyberte částku nebo službu, design a věnování, zaplaťte QR kódem a poukaz vám přijde e-mailem.', [
     ['12 měsíců', 'platnost'],
     ['3 designy', 'k výběru'],
@@ -121,13 +120,7 @@ harmony_sub_hero('Dárkové poukazy', 'Darujte pohyb a relax. Vyberte částku n
 $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' => 'forest', 'to' => '', 'from' => '', 'message' => 'Užij si pohyb i relax!', 'code' => ''];
 ?>
 <div class="wrap" id="objednat">
-    <?php if ($done) : ?>
-        <div class="vo-done">
-            <h2>Děkujeme, objednávka č. <?php echo $done; ?> je přijatá</h2>
-            <p>Potvrzení jsme vám poslali e-mailem. Recepce se vám ozve – poukaz si můžete vyzvednout a zaplatit na recepci, nebo vám pošleme výzvu k platbě s QR kódem a poukaz pak přijde e-mailem jako PDF.</p>
-            <a class="btn line" href="<?php echo esc_url(harmony_voucher_page_url()); ?>">Objednat další poukaz</a>
-        </div>
-    <?php else : ?>
+
     <form class="vo" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="voform">
         <input type="hidden" name="action" value="harmony_voucher_order">
         <?php wp_nonce_field('harmony_voucher_order', '_hv'); ?>
@@ -187,7 +180,7 @@ $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' 
             </fieldset>
 
             <button class="btn vo-submit" type="submit">Objednat a zaplatit · <span id="vo-total">1 000 Kč</span></button>
-            <p class="tnote">Po odeslání hned uvidíte QR kód k platbě. Po připsání platby vám poukaz pošleme e-mailem jako PDF. Zaplatit můžete i na recepci.</p>
+            <p class="tnote">Po odeslání hned uvidíte QR kód k platbě. Po připsání platby vám poukaz pošleme e-mailem jako PDF.</p>
         </div>
 
         <aside class="vo-prev">
@@ -196,6 +189,5 @@ $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' 
             <p class="tnote">Každý poukaz má jedinečný kód, který platí až po zaplacení – na recepci ho při uplatnění ověříme.</p>
         </aside>
     </form>
-    <?php endif; ?>
 </div>
 <?php get_footer();

@@ -2,7 +2,7 @@
 /**
  * Dárkové poukazy (prototyp).
  *
- * Tok: objednávka z webu (vznikne kód = variabilní symbol) → zákazník hned zaplatí QR Platbou (nebo na recepci)
+ * Tok: objednávka z webu (vznikne kód = variabilní symbol) → zákazník hned zaplatí QR Platbou
  * → recepce po připsání platby klikne „Platba přišla“ → poukaz začne platit → tisk / PDF poukazu → při uplatnění recepce kód ověří a označí.
  *
  * Ochrana: kód (8 číslic, zároveň variabilní symbol) je náhodný (~90 milionů možností), poukaz platí až po potvrzení platby,
@@ -290,7 +290,7 @@ function harmony_voucher_handle_order(): void
         . "\nDesign: " . HARMONY_VOUCHER_DESIGNS[$design] . "\nPro: {$to}\nOd: {$from}\nVěnování: {$message}\n\nObjednal(a): {$name}, {$email}, {$phone}\n\nAž platba s VS {$vs} dorazí, označte ji jako zaplacenou: " . admin_url('admin.php?page=harmony-vouchers&v=' . $id));
     harmony_voucher_mail($id, $email, "Dárkový poukaz do Harmony – platební údaje (VS {$vs})",
         "Dobrý den,\n\nděkujeme za objednávku dárkového poukazu do Harmony Sport & Relax Clubu.\n\nPoukaz: {$label}\nČástka: " . harmony_voucher_money($value) . "\nÚčet: {$acc}\nVariabilní symbol: {$vs}\n\nQR kód pro platbu: " . harmony_voucher_pay_url($v)
-        . "\n\nPo připsání platby vám poukaz pošleme e-mailem jako PDF k vytištění. Zaplatit můžete i na recepci klubu (Gregorova 2599, Písek) – stačí nahlásit variabilní symbol.\n\nTěšíme se na vás,\nHarmony Sport & Relax Club\n773 994 994");
+        . "\n\nPo připsání platby vám poukaz pošleme e-mailem jako PDF k vytištění. Variabilní symbol je zároveň kódem vašeho poukazu.\n\nTěšíme se na vás,\nHarmony Sport & Relax Club\n773 994 994");
 
     wp_safe_redirect(harmony_voucher_pay_url($v));
     exit;
