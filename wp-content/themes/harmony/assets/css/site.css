@@ -382,3 +382,35 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .lb .lb-n{right:8px;top:50%;transform:translateY(-50%)}
 .lb .lb-c{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:14px}
 @media(max-width:600px){.lb{padding:50px 8px}}
+
+/* O klubu */
+.hub.hub-3{grid-template-columns:repeat(3,1fr)}
+.more-links{display:flex;flex-wrap:wrap;gap:10px;padding:0 0 110px}
+.more-links a{padding:12px 20px;background:#fff;text-decoration:none;font-weight:600;border-radius:999px}
+.more-links a::after{content:" →";color:var(--forest-3)}
+.more-links a:hover{background:var(--lime)}
+@media(max-width:900px){.hub.hub-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.hub.hub-3{grid-template-columns:1fr}}
+
+/* Partneři */
+.partners{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:64px 0 80px}
+.partner{background:#fff;padding:28px 26px;display:flex;flex-direction:column;gap:12px}
+.plogo{height:90px;display:flex;align-items:center}
+.plogo img{max-height:90px;max-width:220px;width:auto;object-fit:contain}
+.partner h2{font-family:"Outfit",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.partner p{color:var(--muted);font-size:15px;flex:1}
+.plinks{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px}
+.plinks .more{color:var(--forest-3);font-weight:600;font-size:15px}
+.logos{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.logos .lg{background:#fff;height:110px;display:grid;place-items:center;padding:18px}
+.logos img{max-width:100%;max-height:70px;object-fit:contain;filter:grayscale(1);opacity:.8;transition:.25s}
+.logos a:hover img{filter:none;opacity:1}
+@media(max-width:1000px){.partners{grid-template-columns:repeat(2,1fr)}.logos{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.partners{grid-template-columns:1fr}.logos{grid-template-columns:repeat(2,1fr)}}
+
+/* Online rezervace */
+.rz-paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:64px 0 0}
+.rz-paths .prog p a,.steps a{color:var(--forest-3)}
+.rz-storno th{font-weight:400}
+.rz-storno td{font-family:"Outfit",sans-serif;font-weight:700;font-size:20px}
+@media(max-width:800px){.rz-paths{grid-template-columns:1fr}}

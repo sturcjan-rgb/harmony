@@ -338,6 +338,10 @@ function harmony_trainer_photo($t, string $size = 'harmony-portrait'): string
     if (preg_match('~silhouette|placeholder|avatar|no-?image|shutterstock|\d{3}nw-\d+~i', $file)) {
         return '';
     }
+    $path = get_attached_file($id);
+    if (!$path || !file_exists($path)) {
+        return ''; // soubor na serveru chybí
+    }
     return (string) wp_get_attachment_image_url($id, $size);
 }
 
