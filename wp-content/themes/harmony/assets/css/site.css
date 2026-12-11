@@ -536,3 +536,6 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .pillars li b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
 .kids-poster{margin:32px 0 0;max-width:640px}
 .kids-poster img{width:100%;height:auto;display:block}
+
+/* Fakta v hlavičce podstránek, lekcí a trenérů – hodnoty limetkově */
+.lhero .facts b,.thero .facts b{color:var(--lime)}
