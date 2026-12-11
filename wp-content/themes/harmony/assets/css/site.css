@@ -509,3 +509,9 @@ body.has-alert main [id]{scroll-margin-top:150px}
   .prices .plan.card .mem{max-width:620px}
   .mem .p{font-size:54px}
 }
+
+/* Proužek pod hero: sociální sítě vpravo */
+.ribbon .soc{margin-left:auto;display:flex;gap:14px;align-items:center;opacity:1}
+.ribbon .soc a{display:inline-flex;opacity:.75;color:#fff;transition:opacity .2s,color .2s}
+.ribbon .soc a:hover{opacity:1;color:var(--lime)}
+@media (max-width:760px){.ribbon .soc{margin-left:0}}

@@ -62,6 +62,10 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><em>Recepce</em><?php echo esc_html(harmony_site('phone')); ?></a>
             <a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><em>E-mail</em><?php echo esc_html(harmony_site('email')); ?></a>
             <?php [$ol, $ov] = harmony_open_label(); ?><a href="<?php echo esc_url(harmony_link('kontakty')); ?>#oteviraci-doba"><em><?php echo esc_html($ol); ?></em><?php echo esc_html($ov); ?></a>
+            <span class="soc">
+                <a href="<?php echo esc_url(harmony_site('facebook')); ?>" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg></a>
+                <a href="<?php echo esc_url(harmony_site('instagram')); ?>" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none"/></svg></a>
+            </span>
         </div>
     </div>
 </div>
