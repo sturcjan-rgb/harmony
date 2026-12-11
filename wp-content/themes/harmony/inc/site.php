@@ -19,6 +19,9 @@ function harmony_site(string $key): string
         'booking' => 'https://memberzone.cz/HARMONYpisek/StudioveHodiny.aspx',
         'account' => 'https://memberzone.cz/HARMONYpisek/Uvod.aspx',
         'operator' => 'Provozovatel IVAN SVATOŠ a.s., IČO 25151673',
+        // Údaje dle § 435 OZ (ARES, ověřeno 11. 12. 2026)
+        'operator_full' => 'Provozovatel: IVAN SVATOŠ a.s., Palackého 1231, 389 01 Vodňany, IČO 25151673, DIČ CZ25151673, zapsaná v obchodním rejstříku vedeném Krajským soudem v Českých Budějovicích, oddíl B, vložka 774',
+        'ga4' => 'G-MELL2S8GTG',
         'logo' => 'https://harmonypisek.cz/wp-content/uploads/2024/03/harmony2024.png',
     ]);
     return $site[$key] ?? '';
@@ -438,3 +441,14 @@ function harmony_open_label(string $place = 'klub'): array
     }
     return ['Otevřeno', '7 dní v týdnu'];
 }
+
+/**
+ * Odkazy v obsahu stránek psané jako href="/slug/" (např. /vop/) převede na skutečnou adresu stránky –
+ * funguje tak na stagingu (/tiptop, ?page_id=) i na ostrém webu.
+ */
+add_filter('the_content', function (string $c): string {
+    return preg_replace_callback('~href="/([a-z0-9-]+)/(#[^"]*)?"~', function ($m) {
+        $p = get_page_by_path($m[1]);
+        return $p ? 'href="' . esc_url(get_permalink($p) . ($m[2] ?? '')) . '"' : $m[0];
+    }, $c);
+}, 30);

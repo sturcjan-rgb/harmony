@@ -176,7 +176,7 @@ $preview = ['label' => 'Na libovolné služby klubu', 'value' => 1000, 'design' 
                     <label>Telefon<input name="buyer_phone" type="tel" autocomplete="tel"></label>
                 </div>
                 <label>E-mail *<input name="buyer_email" type="email" required autocomplete="email"></label>
-                <label class="vo-gdpr"><input type="checkbox" name="gdpr" value="1" required> Souhlasím se zpracováním údajů pro vyřízení objednávky.</label>
+                <label class="vo-gdpr"><input type="checkbox" name="gdpr" value="1" required> Souhlasím s <a href="<?php echo esc_url(harmony_link('obchodni-podminky-poukazy')); ?>" target="_blank">podmínkami dárkových poukazů</a> a beru na vědomí <a href="<?php echo esc_url(harmony_link('ochrana-osobnich-udaju')); ?>" target="_blank">zpracování osobních údajů</a>.</label>
             </fieldset>
 
             <button class="btn vo-submit" type="submit">Objednat a zaplatit · <span id="vo-total">1 000 Kč</span></button>

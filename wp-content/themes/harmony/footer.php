@@ -40,8 +40,13 @@ if (!is_page('kontakty') && !isset($_GET['poukaz'])) {
         </ul></div>
     </div>
     <div class="wrap fbot">
-        <span>© <?php echo esc_html(wp_date('Y')); ?> Harmony Sport &amp; Relax Club Písek · <?php echo esc_html(harmony_site('operator')); ?></span>
-        <span><a href="<?php echo esc_url(harmony_link('vop')); ?>">Obchodní podmínky</a><?php if ($pp = get_privacy_policy_url()) : ?> · <a href="<?php echo esc_url($pp); ?>">Ochrana osobních údajů</a><?php endif; ?></span>
+        <span class="flegal">
+            <a href="<?php echo esc_url(harmony_link('vop')); ?>">Obchodní podmínky a provozní řád</a>
+            <a href="<?php echo esc_url(harmony_link('obchodni-podminky-poukazy')); ?>">Podmínky dárkových poukazů</a>
+            <a href="<?php echo esc_url(harmony_link('ochrana-osobnich-udaju')); ?>">Ochrana osobních údajů</a>
+            <a href="#cookies" class="js-consent">Nastavení cookies</a>
+        </span>
+        <span class="fop">© <?php echo esc_html(wp_date('Y')); ?> Harmony Sport &amp; Relax Club Písek. <?php echo esc_html(harmony_site('operator_full')); ?>.</span>
     </div>
 </footer>
 
