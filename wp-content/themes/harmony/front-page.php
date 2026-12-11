@@ -182,6 +182,5 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
     </div>
 </section>
 
-<?php get_template_part('template-parts/contact'); ?>
 
 <?php get_footer();

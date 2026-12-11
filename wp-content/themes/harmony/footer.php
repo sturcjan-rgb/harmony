@@ -1,3 +1,9 @@
+<?php
+// Kontakt a otevírací doba nad patičkou na všech stránkách (kromě stránky Kontakt, ta je má sama)
+if (!is_page('kontakty') && !isset($_GET['poukaz'])) {
+    get_template_part('template-parts/contact');
+}
+?>
 </main>
 
 <footer class="site-footer">
