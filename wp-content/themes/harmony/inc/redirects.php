@@ -71,6 +71,8 @@ function harmony_redirect_map(): array
         'my-account' => 'online-rezervace',
         // články v koši / v konceptu
         'novinka-inbody' => 'novinky',
+        'cyklo-turistika' => 'novinky',
+        'kz' => 'posilovna',
         'streetdance' => 'class/street-dance',
         'vizazistka-v-harmony' => 'class/vizazistka',
         // kalendář akcí (plugin The Events Calendar je pryč)
