@@ -45,7 +45,7 @@ function harmony_default_nav(): array
             ['Fitness', [
                 ['Posilovna', harmony_link('posilovna'), 'stroje Human, kardio zóna'],
                 ['Open gym', harmony_link('posilovna') . '#open-gym', 'funkční a fight zóna'],
-                ['Osobní trenéři', harmony_link('treneri') . '#personal', 'první konzultace zdarma'],
+                ['Osobní trenéři', harmony_link('treneri') . '#personal', 'plán na míru'],
             ]],
             ['Lekce', [
                 ['Skupinové lekce', harmony_link('cviceni') . '#lekce', '30+ lekcí týdně'],

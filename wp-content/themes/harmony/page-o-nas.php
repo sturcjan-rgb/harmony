@@ -11,7 +11,7 @@ harmony_sub_hero('O klubu', 'Posilovna, skupinové lekce a wellness pod jednou s
 $cards = [
     ['Posilovna a open gym', 'Stroje Human, kardio zóna, volné váhy, funkční a fight zóna.', harmony_link('posilovna')],
     ['Skupinové lekce', 'Kardio, síla, klid a mobilita – ve dvou sálech od rána do večera.', harmony_link('cviceni') . '#lekce'],
-    ['Osobní trenéři', 'Plán na míru, diagnostika, jídelníčky. První konzultace zdarma.', harmony_link('treneri')],
+    ['Osobní trenéři', 'Plán na míru, diagnostika, jídelníčky.', harmony_link('treneri')],
     ['Wellness', 'Finská a parní sauna, ochlazovací bazének, odpočívárna.', harmony_link('wellness')],
     ['Masáže a solárium', 'Sportovní, relaxační i lymfatické masáže, solárium Smartsun.', harmony_link('wellness') . '#masaze'],
     ['Pro děti', 'Kids Academy, jiu-jitsu pro děti, Mama & Mimi Flow.', harmony_link('deti')],

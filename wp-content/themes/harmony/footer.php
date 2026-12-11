@@ -37,7 +37,12 @@ if (!is_page('kontakty') && !isset($_GET['poukaz'])) {
             <li><a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><?php echo esc_html(harmony_site('email')); ?></a></li>
             <li><?php echo esc_html(harmony_site('street')); ?>, Písek</li>
             <li><a href="<?php echo esc_url(harmony_link('kontakty')); ?>">Kontakt a otevírací doba</a></li>
-        </ul></div>
+        </ul>
+        <p class="fsoc-h">Sleduj nás</p>
+        <div class="fsoc">
+            <a href="<?php echo esc_url(harmony_site('instagram')); ?>" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none"/></svg>Instagram</a>
+            <a href="<?php echo esc_url(harmony_site('facebook')); ?>" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>Facebook</a>
+        </div></div>
     </div>
     <div class="wrap fbot">
         <span class="flegal">

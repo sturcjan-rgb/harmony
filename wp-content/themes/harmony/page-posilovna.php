@@ -7,7 +7,6 @@ $status = $core ? harmony_status_now('klub') : null;
 harmony_sub_hero('Posilovna a open gym', 'Stroje Human, kardio zóna, funkční open gym s fight zónou a osobní trenéři. Bez rezervace, kdykoli v otevírací době.', [
     [harmony_price_of('once', 'Posilovna') ?: '199 Kč', 'vstup na 2 hodiny'],
     ['7 dní', 'v týdnu'],
-    ['Zdarma', 'první konzultace s trenérem'],
 ], '<a href="' . esc_url(harmony_link('cviceni')) . '">Cvičení</a> / Posilovna');
 ?>
 <div class="wrap">
@@ -17,7 +16,7 @@ harmony_sub_hero('Posilovna a open gym', 'Stroje Human, kardio zóna, funkční 
             <li><b>Přijďte</b><span>Kdykoli v otevírací době, rezervace není potřeba.</span></li>
             <li><b>Na recepci</b><span>Zaplaťte vstup na 2 hodiny, nebo načtěte permanentku či členství.</span></li>
             <li><b>Cvičte</b><span>Fitness instruktor vám kdykoli poradí nebo dopomůže u těžšího cviku.</span></li>
-            <li><b>Chcete plán?</b><span>Domluvte si osobního trenéra, první konzultace a diagnostika jsou zdarma.</span></li>
+            <li><b>Chcete plán?</b><span>Domluvte si osobního trenéra, sestaví vám plán na míru.</span></li>
         </ol>
     </section>
 

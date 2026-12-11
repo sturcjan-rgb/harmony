@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Harmony Core
  * Description: Rozvrh lekcí, otevírací doba (včetně svátků a výjimek) a změny v rozvrhu pro Harmony Sport & Relax Club. Data zůstávají nezávislá na šabloně.
- * Version: 0.5.5
+ * Version: 0.5.6
  * Author: Tiptop Studio
  * Author URI: https://tiptop-works.com
  * Requires at least: 6.1
@@ -12,7 +12,7 @@
 
 defined('ABSPATH') || exit;
 
-define('HARMONY_CORE_VERSION', '0.5.5');
+define('HARMONY_CORE_VERSION', '0.5.6');
 define('HARMONY_CORE_DIR', plugin_dir_path(__FILE__));
 define('HARMONY_CORE_URL', plugin_dir_url(__FILE__));
 

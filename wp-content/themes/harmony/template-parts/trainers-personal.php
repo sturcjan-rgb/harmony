@@ -9,7 +9,7 @@ $core = harmony_harmony_core_active();
             <div class="wrap">
                 <div class="head">
                     <h2 class="cond">Osobní trenéři</h2>
-                    <p>Trénink v posilovně na míru. První konzultace a diagnostika jsou zdarma, domluvíte se na recepci nebo přímo s trenérem.</p>
+                    <p>Trénink v posilovně na míru. Domluvíte se na recepci nebo přímo s trenérem.</p>
                 </div>
                 <div class="trainers">
                     <?php foreach ($trainers as $t) :

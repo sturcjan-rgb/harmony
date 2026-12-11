@@ -55,7 +55,7 @@ $initials = function (string $name) {
 
 get_template_part('template-parts/page-hero', null, [
     'title' => get_the_title(),
-    'sub' => 'Osobní trenéři v posilovně a lektoři skupinových lekcí. První konzultace s osobním trenérem je zdarma.',
+    'sub' => 'Osobní trenéři v posilovně a lektoři skupinových lekcí.',
 ]);
 ?>
 

@@ -21,7 +21,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
     <div class="wrap">
         <div>
             <h1 class="cond"><span><i>Cvičit.</i></span><span><i>Zapotit se.</i></span><span><i>Relaxovat.</i></span></h1>
-            <p class="claim">Najdi svou Harmony.</p>
+            <p class="claim">1&nbsp;600&nbsp;m²</p>
             <div class="hero-sub">
                 <p>Posilovna, open gym, přes 30 lekcí týdně, jiu-jitsu a wellness. Jeden klub v Písku, sedm dní v týdnu.</p>
                 <a class="btn" href="#rozvrh">Vybrat lekci</a>
@@ -62,7 +62,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><em>Recepce</em><?php echo esc_html(harmony_site('phone')); ?></a>
             <a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><em>E-mail</em><?php echo esc_html(harmony_site('email')); ?></a>
             <?php [$ol, $ov] = harmony_open_label(); ?><a href="<?php echo esc_url(harmony_link('kontakty')); ?>#oteviraci-doba"><em><?php echo esc_html($ol); ?></em><?php echo esc_html($ov); ?></a>
-            <span class="soc">
+            <span class="soc"><em>Sleduj nás</em>
                 <a href="<?php echo esc_url(harmony_site('facebook')); ?>" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg></a>
                 <a href="<?php echo esc_url(harmony_site('instagram')); ?>" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none"/></svg></a>
             </span>
@@ -83,7 +83,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
                 <div class="body">
                     <h3 class="cond">Skupinové lekce</h3>
                     <p>Přes 30 skupinových lekcí týdně – kardio, síla, klid a mobilita. Nebo osobní trenér v posilovně, který vám sestaví plán na míru.</p>
-                    <em>lekce od <?php echo esc_html($pLesson); ?> · konzultace s trenérem zdarma</em>
+                    <em><?php echo esc_html(harmony_perm_entry_text('Lekce', $pLesson)); ?></em>
                     <div class="ctas"><a class="go" href="#lekce">Najít lekci</a><a class="go line" href="#treneri">Najít trenéra</a></div>
                 </div>
             </article>
@@ -92,7 +92,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
                 <div class="body">
                     <h3 class="cond">Posilovna</h3>
                     <p>Stroje Human, kardio zóna a open gym se 160 m² funkční a fight zóny. Jeden vstup na všechno.</p>
-                    <em>vstup od <?php echo esc_html($pGym); ?></em>
+                    <em><?php echo esc_html(harmony_perm_entry_text('Posilovna', $pGym)); ?></em>
                     <i class="go">Ceník a otevírací doba</i>
                 </div>
             </a>

@@ -429,3 +429,18 @@ window.addEventListener('load', function () {
   // dotáhnout další fotky po načtení stránky
   addEventListener('load', function () { ph.forEach(function (im) { im.loading = 'eager'; }); });
 })();
+
+// Odkazy mimo náš web (Memberzone, Facebook, Instagram, mapy…) otevírat v novém okně
+(function () {
+  function mark(a) {
+    if (!a.href || a.target || /^(mailto|tel|javascript):/i.test(a.getAttribute('href') || '')) return;
+    try {
+      var u = new URL(a.href, location.href);
+      if (u.host && u.host !== location.host) {
+        a.target = '_blank';
+        a.rel = ((a.rel || '') + ' noopener').trim();
+      }
+    } catch (e) {}
+  }
+  document.querySelectorAll('a[href]').forEach(mark);
+})();

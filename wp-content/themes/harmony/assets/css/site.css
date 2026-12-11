@@ -580,3 +580,21 @@ body.has-alert main [id]{scroll-margin-top:150px}
   .drop.mega .mcol+.mcol{border-left:0;margin-top:8px}
   .drop.mega .mh{border-bottom:0;padding-bottom:2px;margin:10px 0 2px}
 }
+
+/* Ceník: výzva k vytvoření profilu pod jednorázovými vstupy a permanentkami */
+.plan-cta{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.plan-cta p{font-weight:700;font-size:15px;color:var(--ink)}
+.plan-cta .btn{padding:10px 20px;font-size:14px}
+
+/* Sociální sítě: proužek pod hero */
+.ribbon .soc{gap:10px}
+.ribbon .soc em{font-style:normal;color:var(--lime);font-weight:600;margin-right:4px}
+.ribbon .soc a{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);align-items:center;justify-content:center;opacity:1}
+.ribbon .soc a:hover{background:var(--lime);border-color:var(--lime);color:var(--forest)}
+.ribbon .soc svg{width:17px;height:17px}
+
+/* Sociální sítě: patička */
+.fsoc-h{margin:22px 0 10px;font-weight:700;font-size:14px;color:var(--lime)}
+.fsoc{display:flex;flex-wrap:wrap;gap:8px}
+.fsoc a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border:1.5px solid rgba(255,255,255,.3);border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;transition:background .2s,color .2s,border-color .2s}
+.fsoc a:hover{background:var(--lime);border-color:var(--lime);color:var(--forest)}

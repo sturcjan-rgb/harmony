@@ -55,7 +55,7 @@ while (have_posts()) :
                 <div class="facts">
                     <?php if ($isLektor) : ?><div><b><?php echo count($terms); ?>× týdně</b>vede lekce</div><?php endif; ?>
                     <?php if ($m['certs']) : ?><div><b><?php echo count($m['certs']); ?></b><?php echo count($m['certs']) === 1 ? 'certifikace' : (count($m['certs']) < 5 ? 'certifikace' : 'certifikací a kurzů'); ?></div><?php endif; ?>
-                    <?php if ($m['personal']) : ?><div><b>Zdarma</b>první konzultace</div><?php endif; ?>
+                    
                     <?php if ($m['instagram']) : ?><div><b><a href="https://www.instagram.com/<?php echo esc_attr(ltrim($m['instagram'], '@')); ?>/" rel="noopener"><?php echo esc_html('@' . ltrim($m['instagram'], '@')); ?></a></b>Instagram</div><?php endif; ?>
                 </div>
             </div>
@@ -119,7 +119,7 @@ while (have_posts()) :
                     <?php elseif ($m['maser'] && !$m['personal']) : ?>
                         <p class="tnote">Ceny masáží najdete v <a href="<?php echo esc_url(harmony_link('cenik-masazi')); ?>">ceníku masáží</a>, termín domluvíte telefonicky.</p>
                     <?php else : ?>
-                        <p class="tnote">Cena po domluvě. První konzultace je zdarma. <a href="<?php echo esc_url(harmony_link('cenik-osobnich-treneru')); ?>">Ceník osobních trenérů</a></p>
+                        <p class="tnote">Cena po domluvě. <a href="<?php echo esc_url(harmony_link('cenik-osobnich-treneru')); ?>">Ceník osobních trenérů</a></p>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>

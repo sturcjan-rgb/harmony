@@ -47,11 +47,19 @@ function harmony_render_prices(): void
             <h3><?php echo esc_html($p['once_title']); ?></h3>
             <p class="sub"><?php echo esc_html($p['once_sub']); ?></p>
             <?php $table($p['once']); ?>
+            <div class="plan-cta">
+                <p>Vytvoř si svůj profil před 1. návštěvou</p>
+                <a class="btn line" href="<?php echo esc_url(harmony_site('account')); ?>" target="_blank" rel="noopener">Vytvořit profil</a>
+            </div>
         </div>
         <div class="plan">
             <h3><?php echo esc_html($p['perm_title']); ?></h3>
             <p class="sub"><?php echo esc_html($p['perm_sub']); ?></p>
             <?php $table($p['perm']); ?>
+            <div class="plan-cta">
+                <p>Vytvoř si svůj profil před 1. návštěvou</p>
+                <a class="btn line" href="<?php echo esc_url(harmony_site('account')); ?>" target="_blank" rel="noopener">Vytvořit profil</a>
+            </div>
         </div>
         <div class="plan card">
             <h3><?php echo esc_html($p['mem_title']); ?></h3>
@@ -79,4 +87,42 @@ function harmony_render_prices(): void
     <?php if ($p['fine']) : ?>
         <p class="fine"><?php echo esc_html($p['fine']); ?></p>
     <?php endif;
+}
+
+/**
+ * Cena jednoho vstupu s permanentkou (cena ÷ počet vstupů z poznámky „8 + 2 zdarma“, jinak 10).
+ * Vrací int, nebo 0, když položka v ceníku není.
+ */
+function harmony_perm_entry(string $label, string $who = 'adult'): int
+{
+    if (!function_exists('harmony_get_prices')) {
+        return 0;
+    }
+    foreach (harmony_get_prices()['perm'] ?? [] as $row) {
+        if (!str_starts_with(mb_strtolower($row['label']), mb_strtolower($label))) {
+            continue;
+        }
+        $price = (int) str_replace([' ', "\u{00A0}"], '', (string) ($row[$who] ?? ''));
+        $n = 10;
+        if (preg_match('~(\d+)\s*\+\s*(\d+)~', (string) ($row[$who . '_note'] ?? ''), $m)) {
+            $n = (int) $m[1] + (int) $m[2];
+        }
+        return $price && $n ? (int) round($price / $n) : 0;
+    }
+    return 0;
+}
+
+/** Text na kartu úvodu: „s permanentkou 160 Kč za vstup, student 140 Kč“, jinak jednorázová cena. */
+function harmony_perm_entry_text(string $label, string $fallback): string
+{
+    $a = harmony_perm_entry($label);
+    $s = harmony_perm_entry($label, 'student');
+    if (!$a) {
+        return 'jednorázově ' . $fallback;
+    }
+    $t = 's permanentkou ' . harmony_price((string) $a) . ' za vstup';
+    if ($s && $s < $a) {
+        $t .= ', student ' . harmony_price((string) $s);
+    }
+    return $t;
 }

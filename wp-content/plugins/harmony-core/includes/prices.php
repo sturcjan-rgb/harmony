@@ -9,7 +9,7 @@ function harmony_default_prices(): array
 {
     return [
         'valid_from' => '17. 11. 2025',
-        'once_title' => 'Jednou si to zkusit',
+        'once_title' => 'Jednorázové vstupy',
         'once_sub' => 'Bez závazku, platíte na recepci.',
         'once' => [
             ['label' => 'Posilovna, 2 hodiny', 'adult' => '199', 'student' => '199', 'adult_note' => '', 'student_note' => ''],
