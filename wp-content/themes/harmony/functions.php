@@ -75,3 +75,13 @@ add_filter('excerpt_more', fn() => '…');
 add_filter('comments_open', '__return_false', 20);
 add_filter('pings_open', '__return_false', 20);
 add_filter('comments_array', '__return_empty_array', 10);
+
+/* Favicon: značka z loga (kapka + lístek) – nahrazuje ikonu webu z Přizpůsobení */
+remove_action('wp_head', 'wp_site_icon', 99);
+add_action('wp_head', function () {
+    $u = get_template_directory_uri() . '/assets/img/';
+    echo '<link rel="icon" href="' . esc_url($u . 'favicon.ico') . '" sizes="48x48">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($u . 'favicon.svg') . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url($u . 'apple-touch-icon.png') . '">' . "\n";
+    echo '<meta name="theme-color" content="#0B3328">' . "\n";
+}, 2);
