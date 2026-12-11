@@ -143,7 +143,7 @@ function harmony_render_home_photos(): void
             <p><label>Střídat každých <input type="number" name="interval" min="2" max="20" value="<?php echo (int) $p['interval']; ?>" style="width:60px"> s</label></p>
 
             <h2 style="margin-top:32px">Karty „Co chcete dělat?“</h2>
-            <p class="description">Fotka v horní části každé karty. Ořízne se na šířku (cca 4 : 3), bez fotky zůstane barevná plocha.</p>
+            <p class="description">Fotka v horní části každé karty. Náhled ukazuje celou fotku, na webu se ořízne na nízký pruh podle focus pointu. Bez fotky zůstane barevná plocha.</p>
             <div class="hhp-cards">
                 <?php foreach (harmony_home_cards() as $k => $label) : $id = $p['cards'][$k]; ?>
                     <div class="hhp-card" data-key="<?php echo esc_attr($k); ?>">
@@ -161,17 +161,18 @@ function harmony_render_home_photos(): void
         </form>
     </div>
     <style>
-        .hhp .hhp-list{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;min-height:20px}
-        .hhp .hhp-list li{position:relative;width:220px;height:124px;margin:0;cursor:move;background:#ddd;border-radius:4px;overflow:hidden}
-                .hhp .hhp-list img,.hhp .hhp-img img{width:100%;height:100%;object-fit:cover;display:block}
+        .hhp .hhp-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 0;min-height:20px}
+        .hhp .hhp-list li{position:relative;width:240px;margin:0;cursor:move;background:#ddd;line-height:0}
+                .hhp .hhp-list img,.hhp .hhp-img img{width:100%;height:auto;display:block}
         .hhp .hhp-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;cursor:pointer}
         .hhp .hhp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,260px));gap:20px;margin-top:12px}
         .hhp .hhp-card{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-        .hhp .hhp-img{width:100%;aspect-ratio:4/3;background:#e5e5e5;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#777}
+        .hhp .hhp-img{width:100%;line-height:0;background:#e5e5e5}
+        .hhp .hhp-img span{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;line-height:1.4;color:#777}
         .hhp .hhp-list li,.hhp .hhp-img{position:relative}
         .hhp .hhp-list img,.hhp .hhp-img img{cursor:crosshair}
         .hhp .hhp-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff;border-radius:50%;background:rgba(194,235,60,.9);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
-        .hhp .hhp-list-ph{width:220px;height:124px;background:#f0f6fc;border:2px dashed #2271b1;margin:0}
+        .hhp .hhp-list-ph{width:240px;height:135px;background:#f0f6fc;border:2px dashed #2271b1;margin:0}
     </style>
     <script>
     jQuery(function ($) {
