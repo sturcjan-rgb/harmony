@@ -567,3 +567,16 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .consent-more{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px}
 @media (max-width:760px){.consent{left:8px;right:8px;bottom:76px;max-width:none}}
 .consent [hidden]{display:none!important}
+
+/* Mega menu: výraznější oddělení sloupců Fitness / Lekce / Relax */
+.drop.mega{gap:0;padding:22px 8px 14px}
+.drop.mega .mcol{padding:0 14px}
+.drop.mega .mcol+.mcol{border-left:1px solid var(--line)}
+.drop.mega .mh{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0 0 10px 12px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.drop.mega .mh::before{content:"";width:14px;height:3px;background:var(--lime);flex:none}
+@media (max-width:1080px){
+  .drop.mega{padding:0 16px 12px}
+  .drop.mega .mcol{padding:0}
+  .drop.mega .mcol+.mcol{border-left:0;margin-top:8px}
+  .drop.mega .mh{border-bottom:0;padding-bottom:2px;margin:10px 0 2px}
+}
