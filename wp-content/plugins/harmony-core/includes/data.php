@@ -72,8 +72,11 @@ function harmony_get_schedule(): array
         return [];
     }
     foreach ($rows as &$r) {
+        // Řádky vložené importem nemusí mít všechny klíče – doplníme výchozí hodnoty (jinak tisíce varování PHP → 502).
+        $r += ['id' => '', 'start' => '', 'end' => '', 'class_id' => 0, 'trainer_id' => 0, 'trainer_name' => '', 'room' => '', 'capacity' => '', 'booking_url' => ''];
         $r['days'] = harmony_slot_days($r);
     }
+    unset($r);
     return $rows;
 }
 
@@ -279,13 +282,13 @@ function harmony_make_item(array $row): array
 {
     return [
         'slot' => (string) ($row['id'] ?? ''),
-        'start' => (string) $row['start'],
-        'end' => (string) $row['end'],
-        'class_id' => (int) $row['class_id'],
+        'start' => (string) ($row['start'] ?? ''),
+        'end' => (string) ($row['end'] ?? ''),
+        'class_id' => (int) ($row['class_id'] ?? 0),
         'class' => harmony_post_title((int) $row['class_id']),
         'class_url' => $row['class_id'] ? get_permalink((int) $row['class_id']) : '',
-        'trainer_id' => (int) $row['trainer_id'],
-        'trainer' => harmony_post_title((int) $row['trainer_id']) ?: (string) ($row['trainer_name'] ?? ''),
+        'trainer_id' => (int) ($row['trainer_id'] ?? 0),
+        'trainer' => harmony_post_title((int) ($row['trainer_id'] ?? 0)) ?: (string) ($row['trainer_name'] ?? ''),
         'cats' => harmony_class_cats((int) $row['class_id']),
         'level' => (int) get_post_meta((int) $row['class_id'], '_harmony_level', true),
         'room' => (string) ($row['room'] ?? ''),
