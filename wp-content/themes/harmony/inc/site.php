@@ -410,3 +410,30 @@ add_filter('the_content', function (string $c): string {
         return $id ? "<{$m[1]} id=\"{$id}\"{$m[2]}>{$m[3]}</{$m[1]}>" : $m[0];
     }, $c);
 }, 20);
+
+/**
+ * Stav klubu pro krátký proužek: ['Otevřeno', 'dnes do 21:00'] / ['Otevíráme', 'dnes v 8:00'] / ['Otevíráme', 'zítra v 6:15'].
+ * Počítá se svátky a výjimkami (harmony_hours_for).
+ */
+function harmony_open_label(string $place = 'klub'): array
+{
+    if (!harmony_harmony_core_active()) {
+        return ['Otevřeno', '7 dní v týdnu'];
+    }
+    $now = wp_date('H:i');
+    $start = new DateTimeImmutable(harmony_today(), wp_timezone());
+    $na = [1 => 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu', 'v neděli'];
+    for ($i = 0; $i <= 7; $i++) {
+        $d = $start->modify("+{$i} days")->format('Y-m-d');
+        foreach (harmony_ranges(harmony_hours_for($d, $place)) as [$a, $b]) {
+            if ($i === 0 && $now >= $a && $now < $b) {
+                return ['Otevřeno', 'dnes do ' . harmony_t($b)];
+            }
+            if ($i > 0 || $now < $a) {
+                $when = $i === 0 ? 'dnes' : ($i === 1 ? 'zítra' : $na[harmony_weekday($d)]);
+                return ['Otevíráme', $when . ' v ' . harmony_t($a)];
+            }
+        }
+    }
+    return ['Otevřeno', '7 dní v týdnu'];
+}

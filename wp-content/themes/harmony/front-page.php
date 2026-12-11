@@ -61,7 +61,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <a href="<?php echo esc_url(harmony_site('map')); ?>"><em>Kde</em><?php echo esc_html(harmony_site('street')); ?>, Písek</a>
             <a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><em>Recepce</em><?php echo esc_html(harmony_site('phone')); ?></a>
             <a href="mailto:<?php echo esc_attr(harmony_site('email')); ?>"><em>E-mail</em><?php echo esc_html(harmony_site('email')); ?></a>
-            <span><em>Otevřeno</em>7 dní v týdnu</span>
+            <?php [$ol, $ov] = harmony_open_label(); ?><a href="<?php echo esc_url(harmony_link('kontakty')); ?>#oteviraci-doba"><em><?php echo esc_html($ol); ?></em><?php echo esc_html($ov); ?></a>
         </div>
     </div>
 </div>
