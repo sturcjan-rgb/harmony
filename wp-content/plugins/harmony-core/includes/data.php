@@ -124,7 +124,7 @@ function harmony_categories(): array
         'cardio' => ['name' => 'Kardio', 'color' => '#B48CF2'],
         'sila' => ['name' => 'Síla', 'color' => '#FF6B57'],
         'mind' => ['name' => 'Klid a mobilita', 'color' => '#F2C744'],
-        'boj' => ['name' => 'Jiu-jitsu', 'color' => '#6FA0FF'],
+        'boj' => ['name' => 'Bojové sporty', 'color' => '#6FA0FF'],
         'deti' => ['name' => 'Děti', 'color' => '#7FD69A'],
     ]);
 }
