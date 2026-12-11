@@ -17,7 +17,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
 
 <!-- HERO -->
 <div class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
+    <?php harmony_hero_bg(); ?>
     <div class="wrap">
         <div>
             <h1 class="cond"><span><i>Cvičit.</i></span><span><i>Zapotit se.</i></span><span><i>Relaxovat.</i></span></h1>
@@ -75,7 +75,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
         </div>
         <div class="intent">
             <article class="it it-lektor">
-                <div class="ph"></div>
+                <div class="ph"<?php echo harmony_card_ph('lektor'); ?>></div>
                 <div class="body">
                     <h3 class="cond">Cvičit s lektorem</h3>
                     <p>Přes 30 skupinových lekcí týdně – kardio, síla, klid a mobilita. Nebo osobní trenér v posilovně, který vám sestaví plán na míru.</p>
@@ -84,7 +84,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
                 </div>
             </article>
             <a class="it" href="#cenik">
-                <div class="ph"></div>
+                <div class="ph"<?php echo harmony_card_ph('sam'); ?>></div>
                 <div class="body">
                     <h3 class="cond">Cvičit sám</h3>
                     <p>Posilovna: stroje Human, kardio zóna a open gym se 160 m² funkční a fight zóny. Jeden vstup na všechno.</p>
@@ -93,7 +93,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
                 </div>
             </a>
             <a class="it it-relax" href="#wellness">
-                <div class="ph"></div>
+                <div class="ph"<?php echo harmony_card_ph('relax'); ?>></div>
                 <div class="body">
                     <h3 class="cond">Odpočinout si</h3>
                     <p>Finská a parní sauna, ochlazovací bazének, masáže a solárium.</p>

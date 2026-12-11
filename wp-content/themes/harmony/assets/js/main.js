@@ -407,3 +407,25 @@ window.addEventListener('load', function () {
     pick();
     addEventListener('hashchange', pick);
 })();
+
+// Hero: střídání fotek (Harmony → Fotky úvodu)
+(function () {
+  var bg = document.querySelector('.hero-bg.has-photos');
+  if (!bg) return;
+  var ph = bg.querySelectorAll('.hero-ph');
+  if (ph.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i = 0, ms = (parseInt(bg.dataset.interval, 10) || 3) * 1000;
+  setInterval(function () {
+    if (document.hidden) return;
+    var n = Math.floor(Math.random() * (ph.length - 1));
+    if (n >= i) n++; // náhodně, ale nikdy stejná fotka dvakrát po sobě
+    var next = ph[n];
+    if (!next.complete) { next.loading = 'eager'; return; }
+    ph[i].classList.remove('on');
+    i = n;
+    void next.offsetWidth;
+    next.classList.add('on');
+  }, ms);
+  // dotáhnout další fotky po načtení stránky
+  addEventListener('load', function () { ph.forEach(function (im) { im.loading = 'eager'; }); });
+})();

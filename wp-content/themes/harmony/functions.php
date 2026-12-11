@@ -7,6 +7,7 @@ require_once get_template_directory() . '/inc/site.php';
 require_once get_template_directory() . '/inc/nav.php';
 require_once get_template_directory() . '/inc/prices.php';
 require_once get_template_directory() . '/inc/redirects.php';
+require_once get_template_directory() . '/inc/home-photos.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
