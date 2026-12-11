@@ -22,7 +22,8 @@
     <?php endif; ?>
     <div class="wrap nav">
         <a class="logo" href="<?php echo esc_url(home_url('/')); ?>">
-            <img src="<?php echo esc_url(harmony_site('logo')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" width="160" height="42">
+            <img class="logo-neg" src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/harmony-logo-negativ.svg'); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" width="131" height="42">
+            <img class="logo-pos" src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/harmony-logo.svg'); ?>" alt="" aria-hidden="true" width="131" height="42">
         </a>
         <?php harmony_nav(); ?>
         <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>

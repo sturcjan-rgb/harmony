@@ -515,3 +515,9 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .ribbon .soc a{display:inline-flex;opacity:.75;color:#fff;transition:opacity .2s,color .2s}
 .ribbon .soc a:hover{opacity:1;color:var(--lime)}
 @media (max-width:760px){.ribbon .soc{margin-left:0}}
+
+/* Logo: negativ na tmavé hlavičce, pozitiv na světlé (SVG z Harmony_2023_logo.pdf) */
+.logo img,#hdr.solid .logo img,body.inner #hdr .logo img{filter:none;height:42px;width:auto}
+.logo .logo-pos{display:none}
+#hdr.solid .logo .logo-neg,body.inner #hdr .logo .logo-neg{display:none}
+#hdr.solid .logo .logo-pos,body.inner #hdr .logo .logo-pos{display:block}
