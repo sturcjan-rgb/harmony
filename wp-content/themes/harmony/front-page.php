@@ -20,8 +20,8 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
     <?php harmony_hero_bg(); ?>
     <div class="wrap">
         <div>
-            <h1 class="cond"><span><i>Cvičit.</i></span><span><i>Zapotit se.</i></span><span><i>Relaxovat.</i></span></h1>
-            <p class="claim">1&nbsp;600&nbsp;m²</p>
+            <h1 class="cond"><span><i>Síla.</i></span><span><i>Zdraví.</i></span><span><i>Relaxace.</i></span></h1>
+            <p class="claim">1&nbsp;600&nbsp;m² pro váš pohyb a relax.</p>
             <div class="hero-sub">
                 <p>Posilovna, open gym, přes 30 lekcí týdně, jiu-jitsu a wellness. Jeden klub v Písku, sedm dní v týdnu.</p>
                 <a class="btn" href="#rozvrh">Vybrat lekci</a>
