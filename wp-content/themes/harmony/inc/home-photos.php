@@ -9,7 +9,7 @@ const HARMONY_HOME_PHOTOS = 'harmony_home_photos';
 
 function harmony_home_cards(): array
 {
-    return ['lektor' => 'Cvičit s lektorem', 'sam' => 'Cvičit sám', 'relax' => 'Odpočinout si'];
+    return ['lektor' => 'Skupinové lekce', 'sam' => 'Posilovna', 'relax' => 'Relax'];
 }
 
 function harmony_home_photos(): array

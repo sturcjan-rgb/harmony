@@ -77,7 +77,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <article class="it it-lektor">
                 <div class="ph"<?php echo harmony_card_ph('lektor'); ?>></div>
                 <div class="body">
-                    <h3 class="cond">Cvičit s lektorem</h3>
+                    <h3 class="cond">Skupinové lekce</h3>
                     <p>Přes 30 skupinových lekcí týdně – kardio, síla, klid a mobilita. Nebo osobní trenér v posilovně, který vám sestaví plán na míru.</p>
                     <em>lekce od <?php echo esc_html($pLesson); ?> · konzultace s trenérem zdarma</em>
                     <div class="ctas"><a class="go" href="#lekce">Najít lekci</a><a class="go line" href="#treneri">Najít trenéra</a></div>
@@ -86,8 +86,8 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <a class="it" href="#cenik">
                 <div class="ph"<?php echo harmony_card_ph('sam'); ?>></div>
                 <div class="body">
-                    <h3 class="cond">Cvičit sám</h3>
-                    <p>Posilovna: stroje Human, kardio zóna a open gym se 160 m² funkční a fight zóny. Jeden vstup na všechno.</p>
+                    <h3 class="cond">Posilovna</h3>
+                    <p>Stroje Human, kardio zóna a open gym se 160 m² funkční a fight zóny. Jeden vstup na všechno.</p>
                     <em>vstup od <?php echo esc_html($pGym); ?></em>
                     <i class="go">Ceník a otevírací doba</i>
                 </div>
@@ -95,7 +95,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
             <a class="it it-relax" href="#wellness">
                 <div class="ph"<?php echo harmony_card_ph('relax'); ?>></div>
                 <div class="body">
-                    <h3 class="cond">Odpočinout si</h3>
+                    <h3 class="cond">Relax</h3>
                     <p>Finská a parní sauna, ochlazovací bazének, masáže a solárium.</p>
                     <em>2 hodiny za <?php echo esc_html($pWell); ?></em>
                     <i class="go">Kdy je otevřeno</i>

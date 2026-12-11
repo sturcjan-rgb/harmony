@@ -13,7 +13,7 @@ function harmony_site(string $key): string
         'email' => 'info@harmonypisek.cz',
         'street' => 'Gregorova 2599',
         'city' => '397 01 Písek',
-        'map' => 'https://mapy.cz/?q=Gregorova%202599%20P%C3%ADsek',
+        'map' => 'https://www.google.com/maps/search/?api=1&query=Harmony%20Sport%20%26%20Relax%20Club%2C%20Gregorova%202599%2C%20P%C3%ADsek',
         'facebook' => 'https://www.facebook.com/Harmony-Wellness-club-P%C3%ADsek-174623809243578/',
         'booking' => 'https://memberzone.cz/HARMONYpisek/StudioveHodiny.aspx',
         'account' => 'https://memberzone.cz/HARMONYpisek/Uvod.aspx',
