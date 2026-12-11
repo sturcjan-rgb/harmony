@@ -472,3 +472,18 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .pay-qr svg{width:220px;height:220px;display:block}
 .pay-next{max-width:680px;margin-top:28px;color:var(--muted)}
 .pay-next p+p{margin-top:10px}
+
+/* Navigace 12/2026: široký panel Služby se třemi sloupci */
+.drop.mega{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:8px 14px;min-width:640px;padding:18px 16px}
+.drop.mega .mh{margin:0 12px 4px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--forest-3)}
+.drop.mega ul{list-style:none}
+/* Tlačítko Můj účet / Rezervovat (dva řádky) */
+.btn.btn-acc{flex-direction:column;gap:0;line-height:1.1;padding:7px 18px;font-size:14px;letter-spacing:.02em}
+.btn.btn-acc small{font-size:11px;font-weight:600;opacity:.75;letter-spacing:0}
+/* Spodní lišta na mobilu */
+.tabbar a.acc span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.tabbar a.acc b{font-size:11px;font-weight:800}
+@media (max-width:1080px){
+  .drop.mega{display:block;min-width:0;padding:0 16px 12px}
+  .drop.mega .mh{margin:10px 12px 2px;font-size:11px}
+}

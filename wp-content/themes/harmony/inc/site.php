@@ -399,3 +399,14 @@ function harmony_gallery_photos(): array
     }
     return [$photos, $used];
 }
+
+/** Kotvy u nadpisů v obsahu stránek (např. #open-gym, #solarium) – pro odkazy z menu. */
+add_filter('the_content', function (string $c): string {
+    if (!is_page()) {
+        return $c;
+    }
+    return preg_replace_callback('~<(h[23])(?![^>]*\bid=)([^>]*)>(.*?)</\1>~is', function ($m) {
+        $id = sanitize_title(wp_strip_all_tags($m[3]));
+        return $id ? "<{$m[1]} id=\"{$id}\"{$m[2]}>{$m[3]}</{$m[1]}>" : $m[0];
+    }, $c);
+}, 20);

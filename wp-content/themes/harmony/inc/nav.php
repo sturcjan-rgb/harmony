@@ -32,32 +32,43 @@ class Harmony_Nav_Walker extends Walker_Nav_Menu
     }
 }
 
+/**
+ * Výchozí hlavní menu (návrh klienta 12/2026).
+ * Položka: [text, odkaz, podmenu]. Podmenu = seznam [text, odkaz, podtitulek],
+ * nebo ['cols' => [[nadpis sloupce, [[text, odkaz, podtitulek], …]], …]] = široký panel se sloupci.
+ */
 function harmony_default_nav(): array
 {
     return [
-        ['Rozvrh', harmony_link('#rozvrh')],
-        ['Cvičení', harmony_link('cviceni'), [
-            ['Posilovna a open gym', harmony_link('posilovna'), 'stroje Human, kardio, funkční zóna'],
-            ['Skupinové lekce', harmony_link('cviceni') . '#lekce', 'kardio, síla, klid a mobilita'],
-            ['Osobní trénink', harmony_link('treneri'), 'první konzultace zdarma'],
-            ['Brazilské jiu-jitsu', harmony_link('jiu-jitsu'), 'dospělí i děti'],
-        ]],
-        ['Wellness', harmony_link('wellness'), [
-            ['Sauna a bazének', harmony_link('wellness')],
-            ['Masáže', harmony_link('wellness') . '#masaze'],
-            ['Solárium', harmony_link('wellness')],
-        ]],
+        ['Rozvrh lekcí', harmony_link('#rozvrh')],
+        ['Služby', harmony_link('cviceni'), ['cols' => [
+            ['Fitness', [
+                ['Posilovna', harmony_link('posilovna'), 'stroje Human, kardio zóna'],
+                ['Open gym', harmony_link('posilovna') . '#open-gym', 'funkční a fight zóna'],
+                ['Osobní trenéři', harmony_link('treneri') . '#personal', 'první konzultace zdarma'],
+            ]],
+            ['Lekce', [
+                ['Skupinové lekce', harmony_link('cviceni') . '#lekce', '30+ lekcí týdně'],
+                ['Bojové sporty', harmony_link('jiu-jitsu'), 'brazilské jiu-jitsu'],
+            ]],
+            ['Relax', [
+                ['Finská a parní sauna', harmony_link('wellness'), 'bazének, odpočívárna'],
+                ['Masáže', harmony_link('wellness') . '#masaze'],
+                ['Solárium', harmony_link('wellness') . '#solarium'],
+            ]],
+        ]]],
+        ['Galerie', harmony_link('galerie')],
         ['Děti', harmony_link('deti'), [
-            ['Kids Academy 7–13 let', harmony_link('cviceni-pro-deti')],
+            ['Dětský kroužek', harmony_link('cviceni-pro-deti')],
             ['Jiu-jitsu pro děti', harmony_link('jiu-jitsu') . '#deti'],
-            ['Mama & Mimi Flow', harmony_link('cviceni-pro-maminky')],
+            // ['Příměstský tábor', harmony_link('cviceni-pro-deti')], – skrytý, dokud nejsou termíny 2027
         ]],
-        ['Jiu-jitsu', harmony_link('jiu-jitsu')],
         ['Ceník', harmony_link('#cenik')],
-        ['O klubu', harmony_link('o-nas'), [
+        ['O nás', harmony_link('o-nas'), [
+            ['Otevírací doba', harmony_link('kontakty') . '#oteviraci-doba'],
             ['Novinky', harmony_link('novinky')],
             ['Trenéři a lektoři', harmony_link('treneri')],
-            ['Galerie', harmony_link('galerie')],
+            ['Závodníci', harmony_link('treneri') . '#zavodnik'],
             ['Partneři', harmony_link('partneri')],
         ]],
         ['Kontakt', harmony_link('kontakty')],
@@ -82,12 +93,15 @@ function harmony_nav(): void
     foreach (harmony_default_nav() as $item) {
         $kids = $item[2] ?? [];
         printf('<li%s><a href="%s">%s</a>', $kids ? ' class="has"' : '', esc_url($item[1]), esc_html($item[0]));
-        if ($kids) {
-            echo '<div class="drop"><ul>';
-            foreach ($kids as $k) {
-                printf('<li><a href="%s">%s%s</a></li>', esc_url($k[1]), esc_html($k[0]), !empty($k[2]) ? '<small>' . esc_html($k[2]) . '</small>' : '');
+        $link = fn($k) => sprintf('<li><a href="%s">%s%s</a></li>', esc_url($k[1]), esc_html($k[0]), !empty($k[2]) ? '<small>' . esc_html($k[2]) . '</small>' : '');
+        if (isset($kids['cols'])) {
+            echo '<div class="drop mega">';
+            foreach ($kids['cols'] as [$title, $links]) {
+                printf('<div class="mcol"><p class="mh">%s</p><ul>%s</ul></div>', esc_html($title), implode('', array_map($link, $links)));
             }
-            echo '</ul></div>';
+            echo '</div>';
+        } elseif ($kids) {
+            echo '<div class="drop"><ul>' . implode('', array_map($link, $kids)) . '</ul></div>';
         }
         echo '</li>';
     }

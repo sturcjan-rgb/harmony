@@ -23,7 +23,7 @@
         <div><h4>Rezervace</h4><ul>
             <li><a href="<?php echo esc_url(harmony_link('#rozvrh')); ?>">Rozvrh</a></li>
             <li><a href="<?php echo esc_url(harmony_link('online-rezervace')); ?>">Jak rezervovat</a></li>
-            <li><a href="<?php echo esc_url(harmony_site('account')); ?>">Můj účet</a></li>
+            <li><a href="<?php echo esc_url(harmony_site('account')); ?>">Můj účet a rezervace</a></li>
             <li><a href="<?php echo esc_url(harmony_link('#cenik')); ?>">Ceník</a></li>
         </ul></div>
         <div><h4>Kontakt</h4><ul>
@@ -40,9 +40,9 @@
 </footer>
 
 <nav class="tabbar" aria-label="Rychlé akce">
-    <a class="main" href="<?php echo esc_url(harmony_link('#rozvrh')); ?>"><?php echo harmony_icon('calendar'); ?>Rozvrh a rezervace</a>
+    <a class="main" href="<?php echo esc_url(harmony_link('#rozvrh')); ?>"><?php echo harmony_icon('calendar'); ?>Rozvrh lekcí</a>
     <a href="tel:<?php echo esc_attr(harmony_site('phone_href')); ?>"><?php echo harmony_icon('phone'); ?>Zavolat</a>
-    <a href="<?php echo esc_url(harmony_site('account')); ?>"><?php echo harmony_icon('user'); ?>Můj účet</a>
+    <a class="acc" href="<?php echo esc_url(harmony_site('account')); ?>"><?php echo harmony_icon('user'); ?><span>Můj účet<b>Rezervovat</b></span></a>
 </nav>
 
 <?php wp_footer(); ?>

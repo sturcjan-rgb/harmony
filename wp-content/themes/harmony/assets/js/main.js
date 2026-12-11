@@ -394,3 +394,16 @@ window.addEventListener('load', function () {
     f.addEventListener('change', update);
     update();
 })();
+
+/* Trenéři: filtr podle kotvy v adrese (#zavodnik, #personal, #lektor, #maser) – odkazy z menu */
+(function () {
+    var c = document.getElementById('pchips');
+    if (!c) return;
+    var pick = function () {
+        var r = location.hash.slice(1);
+        var b = r && c.querySelector('button[data-r="' + r + '"]');
+        if (b) b.click();
+    };
+    pick();
+    addEventListener('hashchange', pick);
+})();

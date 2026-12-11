@@ -26,7 +26,7 @@ $map = 'https://www.google.com/maps?q=' . rawurlencode('Harmony Sport & Relax Cl
     </div>
 
     <?php if ($core) : ?>
-        <div class="hours-2">
+        <div class="hours-2" id="oteviraci-doba">
             <div>
                 <h2 class="sec-h">Klub</h2>
                 <?php if ($status) : ?><p class="side-status <?php echo $status['open'] ? 'is-open' : ''; ?>"><span class="dot"></span><?php echo esc_html($status['text']); ?></p><?php endif; ?>

@@ -26,8 +26,7 @@
         </a>
         <?php harmony_nav(); ?>
         <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
-        <a class="login" href="<?php echo esc_url(harmony_site('account')); ?>">Přihlásit</a>
-        <a class="btn sm" href="<?php echo esc_url(harmony_site('booking')); ?>">Rezervovat</a>
+        <a class="btn sm btn-acc" href="<?php echo esc_url(harmony_site('account')); ?>"><small>Můj účet</small>Rezervovat</a>
     </div>
 </div>
 
