@@ -498,3 +498,14 @@ body.has-alert main [id]{scroll-margin-top:150px}
 /* Karty s fotkou */
 .it .ph[style*="background-image"]{height:190px;background-size:cover}
 @media (max-width:640px){.it .ph[style*="background-image"]{height:180px}}
+
+/* Ceník: členství nepřetéká (střední šířky + mobil) */
+.plan.card{container-type:inline-size;min-width:0}
+.mem>div{min-width:0}
+.mem .p{font-size:clamp(34px,14cqi,54px);white-space:nowrap}
+@media (min-width:981px) and (max-width:1279px){
+  .prices{grid-template-columns:1fr 1fr}
+  .prices .plan.card{grid-column:1/-1}
+  .prices .plan.card .mem{max-width:620px}
+  .mem .p{font-size:54px}
+}
