@@ -521,3 +521,18 @@ body.has-alert main [id]{scroll-margin-top:150px}
 .logo .logo-pos{display:none}
 #hdr.solid .logo .logo-neg,body.inner #hdr .logo .logo-neg{display:none}
 #hdr.solid .logo .logo-pos,body.inner #hdr .logo .logo-pos{display:block}
+
+/* Dětský kroužek */
+.kids-news{background:var(--lime);color:var(--forest);padding:16px 20px;margin:56px 0 0;font-size:16px}
+.kids-news+.bjj-times{padding-top:16px}
+.kids-price{display:grid;grid-template-columns:1fr auto;margin:18px 0 22px;font-size:15px}
+.kids-price dd{padding-left:16px}
+.prog .kids-price+.btn{margin-top:auto;align-self:flex-start}
+.kids-price dt,.kids-price dd{padding:11px 0;border-top:1px solid var(--line)}
+.kids-price dd{font-weight:700;text-align:right;white-space:nowrap}
+.kids-price dd small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.pillars{list-style:none;margin:6px 0 0;padding:0}
+.pillars li{padding:12px 0;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.pillars li b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.kids-poster{margin:32px 0 0;max-width:640px}
+.kids-poster img{width:100%;height:auto;display:block}
