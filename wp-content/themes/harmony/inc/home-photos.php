@@ -26,6 +26,22 @@ function harmony_home_photos(): array
     return ['hero' => $hero, 'cards' => $cards, 'interval' => $interval];
 }
 
+/** Focus point fotky v % ("x% y%"), výchozí střed. */
+function harmony_focus(int $id): array
+{
+    $f = get_post_meta($id, '_harmony_focus', true);
+    if (is_array($f) && isset($f[0], $f[1])) {
+        return [max(0, min(100, (float) $f[0])), max(0, min(100, (float) $f[1]))];
+    }
+    return [50, 50];
+}
+
+function harmony_focus_css(int $id): string
+{
+    [$x, $y] = harmony_focus($id);
+    return round($x, 1) . '% ' . round($y, 1) . '%';
+}
+
 /** Pozadí hero: fotky jako vrstvy, první viditelná hned, další se střídají (main.js). */
 function harmony_hero_bg(): void
 {
@@ -40,6 +56,7 @@ function harmony_hero_bg(): void
             'loading' => $i === 0 ? 'eager' : 'lazy',
             'fetchpriority' => $i === 0 ? 'high' : 'auto',
             'decoding' => 'async',
+            'style' => 'object-position:' . harmony_focus_css($id),
         ]);
     }
     echo '</div>';
@@ -49,8 +66,9 @@ function harmony_hero_bg(): void
 function harmony_card_ph(string $key): string
 {
     $id = harmony_home_photos()['cards'][$key] ?? 0;
-    $url = $id ? wp_get_attachment_image_url($id, 'harmony-card') : '';
-    return $url ? ' style="background-image:url(' . esc_url($url) . ')"' : '';
+    // celá fotka (ne ostrý ořez 720×540), ořez řeší CSS podle focus pointu
+    $url = $id ? wp_get_attachment_image_url($id, 'large') : '';
+    return $url ? ' style="background-image:url(' . esc_url($url) . ');background-position:' . harmony_focus_css($id) . '"' : '';
 }
 
 /* ---------- administrace ---------- */
@@ -74,6 +92,13 @@ add_action('admin_post_harmony_home_photos', function () {
     $cards = [];
     foreach (harmony_home_cards() as $k => $_) {
         $cards[$k] = (int) ($_POST['card_' . $k] ?? 0);
+    }
+    foreach ((array) ($_POST['focus'] ?? []) as $id => $xy) {
+        $id = (int) $id;
+        $xy = array_map('floatval', explode(',', (string) $xy));
+        if ($id && count($xy) === 2 && current_user_can('edit_post', $id)) {
+            update_post_meta($id, '_harmony_focus', [max(0, min(100, $xy[0])), max(0, min(100, $xy[1]))]);
+        }
     }
     update_option(HARMONY_HOME_PHOTOS, [
         'hero' => $hero,
@@ -106,10 +131,12 @@ function harmony_render_home_photos(): void
 
             <h2>Úvodní fotka (hero)</h2>
             <p class="description">Vyberte jednu nebo více fotek. Víc fotek se na webu střídá v náhodném pořadí a plynule prolíná. Přes fotky je tmavý filtr kvůli čitelnosti textu. Text je vlevo, takže hlavní motiv fotky by měl být spíš vpravo nebo uprostřed. Ideálně na šířku, aspoň 2000 px.</p>
+            <p class="description"><strong>Focus point:</strong> kliknutím do náhledu označte, co má zůstat vidět (obličej, hlavní motiv). Podle bodu se fotka ořízne na webu – v hero i v kartě. Bod patří k fotce, platí tedy všude, kde je použitá.</p>
+            <div id="hhp-focus"></div>
             <input type="hidden" name="hero" id="hhp-hero" value="<?php echo esc_attr(implode(',', $p['hero'])); ?>">
             <ul class="hhp-list" id="hhp-list">
                 <?php foreach ($p['hero'] as $id) : ?>
-                    <li data-id="<?php echo (int) $id; ?>"><img src="<?php echo esc_url($thumb($id)); ?>" alt=""><button type="button" class="hhp-x" aria-label="Odebrat">×</button></li>
+                    <li data-id="<?php echo (int) $id; ?>" data-f="<?php echo esc_attr(implode(',', harmony_focus($id))); ?>"><img src="<?php echo esc_url($thumb($id)); ?>" alt=""><i class="hhp-dot"></i><button type="button" class="hhp-x" aria-label="Odebrat">×</button></li>
                 <?php endforeach; ?>
             </ul>
             <p><button type="button" class="button button-primary" id="hhp-add">Přidat fotky</button></p>
@@ -121,7 +148,7 @@ function harmony_render_home_photos(): void
                 <?php foreach (harmony_home_cards() as $k => $label) : $id = $p['cards'][$k]; ?>
                     <div class="hhp-card" data-key="<?php echo esc_attr($k); ?>">
                         <strong><?php echo esc_html($label); ?></strong>
-                        <div class="hhp-img"><?php if ($id) : ?><img src="<?php echo esc_url($thumb($id)); ?>" alt=""><?php else : ?><span>bez fotky</span><?php endif; ?></div>
+                        <div class="hhp-img"<?php echo $id ? ' data-id="' . (int) $id . '" data-f="' . esc_attr(implode(',', harmony_focus($id))) . '"' : ''; ?>><?php if ($id) : ?><img src="<?php echo esc_url($thumb($id)); ?>" alt=""><i class="hhp-dot"></i><?php else : ?><span>bez fotky</span><?php endif; ?></div>
                         <input type="hidden" name="card_<?php echo esc_attr($k); ?>" value="<?php echo (int) $id; ?>">
                         <button type="button" class="button hhp-pick">Vybrat fotku</button>
                         <button type="button" class="button-link hhp-clear"<?php echo $id ? '' : ' hidden'; ?>>Odebrat</button>
@@ -141,11 +168,33 @@ function harmony_render_home_photos(): void
         .hhp .hhp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,260px));gap:20px;margin-top:12px}
         .hhp .hhp-card{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
         .hhp .hhp-img{width:100%;aspect-ratio:4/3;background:#e5e5e5;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#777}
+        .hhp .hhp-list li,.hhp .hhp-img{position:relative}
+        .hhp .hhp-list img,.hhp .hhp-img img{cursor:crosshair}
+        .hhp .hhp-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff;border-radius:50%;background:rgba(194,235,60,.9);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
         .hhp .hhp-list-ph{width:220px;height:124px;background:#f0f6fc;border:2px dashed #2271b1;margin:0}
     </style>
     <script>
     jQuery(function ($) {
         var $list = $('#hhp-list'), $val = $('#hhp-hero');
+        var $fx = $('#hhp-focus');
+        function place($box) {
+            var f = String($box.attr('data-f') || '50,50').split(',');
+            var $d = $box.find('.hhp-dot');
+            if (!$d.length) $d = $('<i class="hhp-dot"></i>').appendTo($box);
+            $d.css({ left: f[0] + '%', top: f[1] + '%' });
+            var id = $box.attr('data-id');
+            if (!id) return;
+            var $in = $fx.find('input[data-id="' + id + '"]');
+            if (!$in.length) $in = $('<input type="hidden">').attr({ name: 'focus[' + id + ']', 'data-id': id }).appendTo($fx);
+            $in.val(f.join(','));
+            $('.hhp [data-id="' + id + '"][data-f]').not($box).attr('data-f', f.join(',')).find('.hhp-dot').css({ left: f[0] + '%', top: f[1] + '%' });
+        }
+        $('.hhp').on('click', '.hhp-list li img, .hhp-img img', function (e) {
+            var r = this.getBoundingClientRect(), $box = $(this).parent();
+            $box.attr('data-f', [Math.round((e.clientX - r.left) / r.width * 100), Math.round((e.clientY - r.top) / r.height * 100)].join(','));
+            place($box);
+        });
+        $('.hhp [data-f]').each(function () { var f = $(this).attr('data-f').split(','); $(this).find('.hhp-dot').css({ left: f[0] + '%', top: f[1] + '%' }); });
         function sync() { $val.val($list.children().map(function () { return $(this).data('id'); }).get().join(',')); }
         $list.sortable({ update: sync, placeholder: 'hhp-list-ph' });
         $list.on('click', '.hhp-x', function () { $(this).parent().remove(); sync(); });
@@ -156,7 +205,9 @@ function harmony_render_home_photos(): void
                     a = a.toJSON();
                     if ($list.children('[data-id="' + a.id + '"]').length) return;
                     var src = (a.sizes && (a.sizes.medium || a.sizes.full) || a).url;
-                    $list.append($('<li>').attr('data-id', a.id).append($('<img alt="">').attr('src', src), '<button type="button" class="hhp-x" aria-label="Odebrat">×</button>'));
+                    var known = $('.hhp [data-id="' + a.id + '"][data-f]').first().attr('data-f') || '50,50';
+                    var $li = $('<li>').attr({ 'data-id': a.id, 'data-f': known }).append($('<img alt="">').attr('src', src), '<button type="button" class="hhp-x" aria-label="Odebrat">×</button>');
+                    $list.append($li); place($li);
                 });
                 sync();
             });
@@ -169,12 +220,14 @@ function harmony_render_home_photos(): void
                 f.on('select', function () {
                     var a = f.state().get('selection').first().toJSON();
                     $in.val(a.id);
-                    $img.html($('<img alt="">').attr('src', (a.sizes && (a.sizes.medium || a.sizes.full) || a).url));
+                    var known = $('.hhp [data-id="' + a.id + '"][data-f]').first().attr('data-f') || '50,50';
+                    $img.attr({ 'data-id': a.id, 'data-f': known }).html($('<img alt="">').attr('src', (a.sizes && (a.sizes.medium || a.sizes.full) || a).url));
+                    place($img);
                     $clr.prop('hidden', false);
                 });
                 f.open();
             });
-            $clr.on('click', function () { $in.val(0); $img.html('<span>bez fotky</span>'); $clr.prop('hidden', true); });
+            $clr.on('click', function () { $in.val(0); $img.removeAttr('data-id data-f').html('<span>bez fotky</span>'); $clr.prop('hidden', true); });
         });
     });
     </script>

@@ -491,10 +491,10 @@ body.has-alert main [id]{scroll-margin-top:150px}
 /* Hero s fotkami (Harmony → Fotky úvodu) */
 .hero-bg.has-photos{background:var(--forest)}
 .hero-bg.has-photos::after{content:"";position:absolute;inset:0;background:rgba(8,30,24,.45)}
-.hero-bg .hero-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;opacity:0;transition:opacity 1.2s ease;transform:scale(1.04)}
+.hero-bg .hero-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;transform:scale(1.04)}
 .hero-bg .hero-ph.on{opacity:1;animation:heroZoom 8s linear forwards}
 @keyframes heroZoom{from{transform:scale(1.04)}to{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.hero-bg .hero-ph{transition:none}.hero-bg .hero-ph.on{animation:none}}
 /* Karty s fotkou */
-.it .ph[style*="background-image"]{height:190px;background-size:cover;background-position:center}
+.it .ph[style*="background-image"]{height:190px;background-size:cover}
 @media (max-width:640px){.it .ph[style*="background-image"]{height:180px}}
