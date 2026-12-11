@@ -106,7 +106,7 @@ $pWell = harmony_price_of('once', 'Wellness') ?: '210 Kč';
                 </div>
             </a>
         </div>
-        <p class="more"><span>Další aktivity</span><a href="<?php echo esc_url(harmony_link('brazilske-jiu-jitsu')); ?>">Brazilské jiu-jitsu</a><a href="<?php echo esc_url(harmony_link('cviceni-pro-deti')); ?>">Pro děti</a></p>
+        <p class="more"><span>Další aktivity</span><a href="<?php echo esc_url(harmony_link('jiu-jitsu')); ?>">Brazilské jiu-jitsu</a><a href="<?php echo esc_url(harmony_link('cviceni-pro-deti')); ?>">Pro děti</a></p>
     </div>
 </section>
 
