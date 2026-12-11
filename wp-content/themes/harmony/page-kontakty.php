@@ -5,7 +5,7 @@ the_post();
 $core = harmony_harmony_core_active();
 $status = $core ? harmony_status_now('klub') : null;
 harmony_sub_hero('Kontakt', 'Gregorova 2599, Písek. Recepce je vám k dispozici po celou otevírací dobu.');
-$map = 'https://www.google.com/maps?q=' . rawurlencode('Harmony Sport & Relax Club, Gregorova 2599, Písek') . '&output=embed';
+// Mapa: statický obrázek z médií (harmony-mapa-gregorova-2599), viz níže
 ?>
 <div class="wrap">
     <div class="kontakt">
@@ -19,10 +19,16 @@ $map = 'https://www.google.com/maps?q=' . rawurlencode('Harmony Sport & Relax Cl
                 <a class="btn line" href="<?php echo esc_url(harmony_site('facebook')); ?>">Facebook</a>
             </div>
         </div>
-        <div class="map" data-src="<?php echo esc_url($map); ?>">
-            <button type="button" class="map-load">Zobrazit mapu</button>
-            <small>Mapu načteme z Google Maps až po kliknutí.</small>
-        </div>
+        <?php
+        // Statická mapa (OpenStreetMap, uložená v médiích) – nic se nenačítá od třetích stran, klik otevře Google Mapy
+        $mapImg = get_posts(['post_type' => 'attachment', 'name' => 'mapa-harmony-gregorova-2599-pisek', 'post_status' => 'inherit', 'numberposts' => 1]);
+        ?>
+        <a class="map map-static" href="<?php echo esc_url(harmony_site('map')); ?>" target="_blank" rel="noopener" aria-label="Otevřít v Google Mapách">
+            <?php if ($mapImg) {
+                echo wp_get_attachment_image($mapImg[0]->ID, 'full', false, ['alt' => 'Mapa: Harmony Sport & Relax Club, Gregorova 2599, Písek', 'loading' => 'lazy', 'sizes' => '(max-width: 900px) 100vw, 620px']);
+            } ?>
+            <span class="map-cta">Otevřít v Google Mapách</span>
+        </a>
     </div>
 
     <?php if ($core) : ?>
